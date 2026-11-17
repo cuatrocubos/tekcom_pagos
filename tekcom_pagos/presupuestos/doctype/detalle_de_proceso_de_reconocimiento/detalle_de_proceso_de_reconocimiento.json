@@ -1,0 +1,159 @@
+{
+ "actions": [],
+ "creation": "2026-11-16 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "incluir",
+  "project",
+  "presupuesto",
+  "valor_contrato",
+  "costo_presupuestado",
+  "costo_incurrido_acumulado",
+  "porcentaje_avance",
+  "column_break_det",
+  "ingreso_devengado",
+  "facturado",
+  "reconocido_anterior",
+  "reconocido_acumulado",
+  "monto_del_mes",
+  "advertencia",
+  "reconocimiento",
+  "journal_entry"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "default": "1",
+   "fieldname": "incluir",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Incluir"
+  },
+  {
+   "columns": 2,
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Proyecto",
+   "options": "Project",
+   "read_only": 1
+  },
+  {
+   "fieldname": "presupuesto",
+   "fieldtype": "Link",
+   "label": "Presupuesto",
+   "options": "Presupuesto de Proyecto",
+   "read_only": 1
+  },
+  {
+   "fieldname": "valor_contrato",
+   "fieldtype": "Currency",
+   "label": "Valor del Contrato",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "costo_presupuestado",
+   "fieldtype": "Currency",
+   "label": "Costo Presupuestado",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "costo_incurrido_acumulado",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Costo Incurrido",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "porcentaje_avance",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "% Avance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_det",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ingreso_devengado",
+   "fieldtype": "Currency",
+   "label": "Ingreso Devengado",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "facturado",
+   "fieldtype": "Currency",
+   "label": "Facturado",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reconocido_anterior",
+   "fieldtype": "Currency",
+   "label": "Reconocido Anterior",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reconocido_acumulado",
+   "fieldtype": "Currency",
+   "label": "Por Percibir Acumulado",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "monto_del_mes",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Monto a Reconocer",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "advertencia",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Advertencias",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "reconocimiento",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Reconocimiento",
+   "options": "Reconocimiento de Ingreso de Proyecto",
+   "read_only": 1
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Asiento",
+   "options": "Journal Entry",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Detalle de Proceso de Reconocimiento",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

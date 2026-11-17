@@ -1,0 +1,47 @@
+{
+ "actions": [],
+ "creation": "2026-11-16 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "mes",
+  "ingreso_planificado",
+  "costo_planificado"
+ ],
+ "fields": [
+  {
+   "fieldname": "mes",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Mes",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ingreso_planificado",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Ingreso Planificado",
+   "options": "currency"
+  },
+  {
+   "fieldname": "costo_planificado",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Costo Planificado",
+   "options": "currency"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Plan Mensual de Presupuesto de Proyecto",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

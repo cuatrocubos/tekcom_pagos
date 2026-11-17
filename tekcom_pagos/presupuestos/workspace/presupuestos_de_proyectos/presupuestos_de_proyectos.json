@@ -1,0 +1,193 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"prp_nc_1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Presupuestos de Proyecto Activos\", \"col\": 4}}, {\"id\": \"prp_nc_2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Procesos de Reconocimiento sin Generar\", \"col\": 4}}, {\"id\": \"prp_sc_h\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Accesos</span>\", \"col\": 12}}, {\"id\": \"prp_sc_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Presupuesto de Proyecto\", \"col\": 3}}, {\"id\": \"prp_sc_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Proceso de Reconocimiento de Ingresos\", \"col\": 3}}, {\"id\": \"prp_sc_3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Presupuesto vs Ejecucion de Proyectos\", \"col\": 3}}, {\"id\": \"prp_cards_h\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Reportes y Maestros</span>\", \"col\": 12}}, {\"id\": \"prp_card_0\", \"type\": \"card\", \"data\": {\"card_name\": \"Presupuestos\", \"col\": 4}}, {\"id\": \"prp_card_1\", \"type\": \"card\", \"data\": {\"card_name\": \"Reconocimiento de Ingresos\", \"col\": 4}}, {\"id\": \"prp_card_2\", \"type\": \"card\", \"data\": {\"card_name\": \"Reportes\", \"col\": 4}}, {\"id\": \"prp_card_3\", \"type\": \"card\", \"data\": {\"card_name\": \"Configuración\", \"col\": 4}}]",
+ "creation": "2026-11-16 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "project",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Presupuestos de Proyectos",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Presupuestos",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Presupuesto de Proyecto",
+   "link_count": 0,
+   "link_to": "Presupuesto de Proyecto",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Categoria de Presupuesto",
+   "link_count": 0,
+   "link_to": "Categoria de Presupuesto",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Project",
+   "link_count": 0,
+   "link_to": "Project",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reconocimiento de Ingresos",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Proceso de Reconocimiento de Ingresos",
+   "link_count": 0,
+   "link_to": "Proceso de Reconocimiento de Ingresos",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reconocimiento de Ingreso de Proyecto",
+   "link_count": 0,
+   "link_to": "Reconocimiento de Ingreso de Proyecto",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Journal Entry",
+   "link_count": 0,
+   "link_to": "Journal Entry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reportes",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Presupuesto vs Ejecucion de Proyectos",
+   "link_count": 0,
+   "link_to": "Presupuesto vs Ejecucion de Proyectos",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Detalle de Gastos de Proyecto",
+   "link_count": 0,
+   "link_to": "Detalle de Gastos de Proyecto",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Profitability Analysis",
+   "link_count": 0,
+   "link_to": "Profitability Analysis",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Configuración",
+   "link_count": 1,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Configuraciones de Pagos y Viaticos",
+   "link_count": 0,
+   "link_to": "Configuraciones de Pagos y Viaticos",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-11-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Presupuestos de Proyectos",
+ "number_cards": [
+  {
+   "label": "Presupuestos de Proyecto Activos",
+   "number_card_name": "Presupuestos de Proyecto Activos"
+  },
+  {
+   "label": "Procesos de Reconocimiento sin Generar",
+   "number_card_name": "Procesos de Reconocimiento sin Generar"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 32.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Presupuesto de Proyecto",
+   "link_to": "Presupuesto de Proyecto",
+   "stats_filter": "{\"estado\": \"Activo\"}",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Proceso de Reconocimiento de Ingresos",
+   "link_to": "Proceso de Reconocimiento de Ingresos",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Presupuesto vs Ejecucion de Proyectos",
+   "link_to": "Presupuesto vs Ejecucion de Proyectos",
+   "type": "Report"
+  }
+ ],
+ "title": "Presupuestos de Proyectos"
+}

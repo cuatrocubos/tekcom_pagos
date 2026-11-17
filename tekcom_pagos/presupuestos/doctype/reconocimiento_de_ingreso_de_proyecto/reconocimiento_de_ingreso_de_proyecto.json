@@ -1,0 +1,330 @@
+{
+ "actions": [],
+ "autoname": "format:RIP-{YYYY}-{#####}",
+ "creation": "2026-11-16 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "project",
+  "project_name",
+  "presupuesto",
+  "column_break_proy",
+  "company",
+  "tipo",
+  "amended_from",
+  "section_break_periodo",
+  "fecha_periodo",
+  "periodo",
+  "posting_date",
+  "column_break_periodo",
+  "proceso",
+  "cost_center",
+  "cuenta_activo",
+  "cuenta_ingreso",
+  "section_break_calculo",
+  "valor_contrato",
+  "costo_presupuestado",
+  "costo_incurrido_acumulado",
+  "porcentaje_avance",
+  "column_break_calculo",
+  "ingreso_devengado",
+  "facturado_a_la_fecha",
+  "ingreso_reconocido_acumulado_anterior",
+  "ingreso_reconocido_acumulado",
+  "monto_del_mes",
+  "section_break_asiento",
+  "journal_entry",
+  "column_break_asiento",
+  "observaciones"
+ ],
+ "fields": [
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Proyecto",
+   "options": "Project",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "project.project_name",
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Nombre del Proyecto",
+   "read_only": 1
+  },
+  {
+   "fieldname": "presupuesto",
+   "fieldtype": "Link",
+   "label": "Presupuesto",
+   "options": "Presupuesto de Proyecto",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_proy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "presupuesto.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Compañía",
+   "options": "Company",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "default": "Mensual",
+   "fieldname": "tipo",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Tipo",
+   "options": "Mensual\nCierre",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Reconocimiento de Ingreso de Proyecto",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_periodo",
+   "fieldtype": "Section Break",
+   "label": "Período"
+  },
+  {
+   "description": "Último día del mes que se reconoce (para el cierre, la fecha de cierre).",
+   "fieldname": "fecha_periodo",
+   "fieldtype": "Date",
+   "label": "Fin del Período",
+   "reqd": 1
+  },
+  {
+   "fieldname": "periodo",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Período",
+   "read_only": 1
+  },
+  {
+   "description": "Fin del período, o el primer día abierto si el período está cerrado.",
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Fecha de Contabilización",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_periodo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "proceso",
+   "fieldtype": "Link",
+   "label": "Proceso",
+   "options": "Proceso de Reconocimiento de Ingresos",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Centro de Costo",
+   "options": "Cost Center",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cuenta_activo",
+   "fieldtype": "Link",
+   "label": "Cuenta de Proyectos en Proceso",
+   "options": "Account",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cuenta_ingreso",
+   "fieldtype": "Link",
+   "label": "Cuenta de Reconocimiento de Ingreso",
+   "options": "Account",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_calculo",
+   "fieldtype": "Section Break",
+   "label": "Cálculo (costo a costo)"
+  },
+  {
+   "fieldname": "valor_contrato",
+   "fieldtype": "Currency",
+   "label": "Valor del Contrato",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "costo_presupuestado",
+   "fieldtype": "Currency",
+   "label": "Costo Presupuestado",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "costo_incurrido_acumulado",
+   "fieldtype": "Currency",
+   "label": "Costo Incurrido Acumulado",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "porcentaje_avance",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "% Avance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_calculo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ingreso_devengado",
+   "fieldtype": "Currency",
+   "label": "Ingreso Devengado (% × contrato)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "facturado_a_la_fecha",
+   "fieldtype": "Currency",
+   "label": "Facturado a la Fecha (sin ISV)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ingreso_reconocido_acumulado_anterior",
+   "fieldtype": "Currency",
+   "label": "Reconocido Anterior",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ingreso_reconocido_acumulado",
+   "fieldtype": "Currency",
+   "label": "Ingreso por Percibir Acumulado",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "fieldname": "monto_del_mes",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Monto a Reconocer",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_asiento",
+   "fieldtype": "Section Break",
+   "label": "Asiento"
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Asiento Contable",
+   "no_copy": 1,
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_asiento",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "observaciones",
+   "fieldtype": "Small Text",
+   "label": "Observaciones",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-11-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Reconocimiento de Ingreso de Proyecto",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Gestor de Presupuestos de Proyectos",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Projects Manager",
+   "share": 1
+  }
+ ],
+ "search_fields": "project,periodo",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "project_name",
+ "track_changes": 1
+}

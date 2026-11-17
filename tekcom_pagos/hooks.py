@@ -8,7 +8,7 @@ app_email = "jgiron@cuatrocubos.com"
 app_license = "MIT"
 
 fixtures = [
-  { "dt": "Custom Field", "filters": [["module","in",["Tekcom Pagos","Solicitudes de Pagos","Viaticos y Pagos","Viaticos"]]] }
+  { "dt": "Custom Field", "filters": [["module","in",["Tekcom Pagos","Solicitudes de Pagos","Viaticos y Pagos","Viaticos","Presupuestos"]]] }
 ]
 
 # Includes in <head>
@@ -37,6 +37,7 @@ fixtures = [
 doctype_js = {
   "Purchase Order": "public/js/purchase_order.js",
   "Purchase Invoice": "public/js/purchase_invoice.js",
+  "Project": "public/js/project.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -119,14 +120,60 @@ permission_query_conditions = {
 #		"on_trash": "method"
 #	}
 # }
+# Project from cost center (see events/proyecto_desde_centro_de_costo.py): before_validate, so the standard
+# validations (e.g. Sales Invoice customer vs project) see the project
+_PROYECTO_DESDE_CENTRO_DE_COSTO = "tekcom_pagos.events.proyecto_desde_centro_de_costo.set_project_from_cost_center"
+
 doc_events = {
   "Purchase Order": {
-    "before_validate": "tekcom_pagos.events.purchase_order_events.before_validate_event"
-  }
+    "before_validate": [
+      "tekcom_pagos.events.purchase_order_events.before_validate_event",
+      _PROYECTO_DESDE_CENTRO_DE_COSTO,
+    ]
+  },
+  **{
+    doctype: {"before_validate": _PROYECTO_DESDE_CENTRO_DE_COSTO}
+    for doctype in (
+      "Material Request",
+      "Purchase Receipt",
+      "Purchase Invoice",
+      "Sales Order",
+      "Sales Invoice",
+      "Payment Entry",
+      "Stock Entry",
+      "Expense Claim",
+      "Solicitud de Pago",
+      "Solicitud de Viaticos",
+      "Liquidacion de Viaticos",
+      "Gastos Varios",
+    )
+  },
+  "Journal Entry": {
+    "before_validate": _PROYECTO_DESDE_CENTRO_DE_COSTO,
+    "validate": "tekcom_pagos.events.journal_entry_events.validate_reconocimiento",
+    "before_cancel": "tekcom_pagos.events.journal_entry_events.before_cancel_reconocimiento",
+  },
+  "Project": {
+    "validate": "tekcom_pagos.events.project_events.validate_cost_center_unico",
+    "on_update": "tekcom_pagos.events.project_events.on_project_change",
+    "on_trash": "tekcom_pagos.events.project_events.on_project_change",
+  },
+  "Cost Center": {
+    "after_insert": "tekcom_pagos.events.cost_center_events.link_project_after_insert",
+  },
 }
 
 # Scheduled Tasks
 # ---------------
+
+scheduler_events = {
+  "daily": [
+    "tekcom_pagos.presupuestos.tasks.actualizar_resumenes",
+  ],
+  "monthly": [
+    "tekcom_pagos.presupuestos.tasks.crear_procesos_mensuales",
+  ],
+}
 
 # scheduler_events = {
 #	"all": [
@@ -164,6 +211,9 @@ doc_events = {
 # override_doctype_dashboards = {
 #	"Task": "tekcom_pagos.task.get_dashboard_data"
 # }
+override_doctype_dashboards = {
+  "Project": "tekcom_pagos.presupuestos.dashboard.get_project_dashboard_data",
+}
 
 # exempt linked doctypes from being automatically cancelled
 #

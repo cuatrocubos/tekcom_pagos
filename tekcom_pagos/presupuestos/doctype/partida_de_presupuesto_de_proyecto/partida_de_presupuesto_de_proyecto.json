@@ -1,0 +1,63 @@
+{
+ "actions": [],
+ "creation": "2026-11-16 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "categoria",
+  "descripcion",
+  "venta",
+  "costo",
+  "margen"
+ ],
+ "fields": [
+  {
+   "fieldname": "categoria",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Categoría",
+   "options": "Categoria de Presupuesto",
+   "reqd": 1
+  },
+  {
+   "fieldname": "descripcion",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Descripción"
+  },
+  {
+   "fieldname": "venta",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Precio de Venta (sin ISV)",
+   "options": "currency"
+  },
+  {
+   "fieldname": "costo",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Costo (sin ISV)",
+   "options": "currency"
+  },
+  {
+   "fieldname": "margen",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Margen",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Partida de Presupuesto de Proyecto",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

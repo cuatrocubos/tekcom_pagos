@@ -22,6 +22,7 @@ from erpnext.accounts.doctype.payment_entry.payment_entry import (
 	get_bank_cash_account
 )
 from hrms.hr.doctype.expense_claim.expense_claim import get_expense_claim_account
+from tekcom_pagos.events.proyecto_desde_centro_de_costo import proyecto_de_compania
 from hrms.overrides.employee_payment_entry import (
 	get_grand_total_and_outstanding_amount,
 	get_paid_amount_and_received_amount,
@@ -224,7 +225,7 @@ class SolicituddePago(Document):
 				employee_advance.save(ignore_permissions=True)
 				employee_advance.submit()
 				if self.company == party_company:
-					get_payment_entry_for_employee(employee_advance.doctype, employee_advance.name, party_amount, reference_date=self.reference_date, reference_no=self.reference_no, solicitud_de_pago=self.name, submit=True, posting_date=employee_advance.posting_date)
+					get_payment_entry_for_employee(employee_advance.doctype, employee_advance.name, party_amount, reference_date=self.reference_date, reference_no=self.reference_no, solicitud_de_pago=self.name, submit=True, posting_date=employee_advance.posting_date, project=self.project)
 				else:
 					make_journal_entry_for_payment_solicitud_de_pago(employee_advance.doctype, employee_advance.name, self.doctype, self.name, submit, posting_date=employee_advance.posting_date)
 			else:
@@ -255,9 +256,11 @@ class SolicituddePago(Document):
 			journal_entry.multi_currency = 0
 			journal_entry.bill_no = self.name
 			journal_entry.bill_date = self.fecha_solicitud
+			proyecto_caja_chica = proyecto_de_compania(ref_doc.get("project") or self.project, self.company)
 			journal_entry.append("accounts", {
 				"account": bank_account,
 				"cost_center": ref_doc.cost_center,
+				"project": proyecto_caja_chica,
 				"credit_in_account_currency": reference.allocated_amount,
 				"account_currenty": self.currency,
 				"exchange_rate": flt(self.conversion_rate),
@@ -269,6 +272,7 @@ class SolicituddePago(Document):
 				journal_entry.append("accounts", {
 					"account": expense_account,
 					"cost_center": expense.cost_center,
+					"project": proyecto_de_compania(expense.get("project"), self.company) or proyecto_caja_chica,
 					"debit_in_account_currency": expense.total,
 					"account_currenty": self.currency,
 					"exchange_rate": flt(self.conversion_rate),
@@ -282,6 +286,7 @@ class SolicituddePago(Document):
 					journal_entry.append("accounts", {
 						"account": tax.account_head,
 						"debit_in_account_currency": total_taxes_and_charges,
+						"project": proyecto_caja_chica,
 						"account_currenty": self.currency,
 						"exchange_rate": flt(self.conversion_rate),
 						"user_remark": "Impuestos y Cargos sobre compras por Caja Chica",
@@ -403,6 +408,7 @@ class SolicituddePago(Document):
 				payment_entry.payment_type = payment_type
 				payment_entry.company = self.company
 				payment_entry.cost_center = self.cost_center
+				payment_entry.project = proyecto_de_compania(self.project, self.company)
 				payment_entry.posting_date = self.posting_date or self.reference_date
 				payment_entry.reference_date = self.reference_date
 				payment_entry.reference_no = self.reference_no
@@ -544,7 +550,7 @@ def make_payment_entry(docname):
 	doc = frappe.get_doc("Solicitud de Pago", docname)
 	return doc.create_payment_entry(submit=True)
 
-def get_payment_entry_for_employee(dt, dn, party_amount=None, bank_account=None, bank_amount=None, reference_date=None, reference_no=None, solicitud_de_pago=None, submit=False, posting_date=None):
+def get_payment_entry_for_employee(dt, dn, party_amount=None, bank_account=None, bank_amount=None, reference_date=None, reference_no=None, solicitud_de_pago=None, submit=False, posting_date=None, project=None):
 	"""Function to make Payment Entry for Employee Advance, Gratuity, Expense Claim"""
 	doc = frappe.get_doc(dt, dn)
 
@@ -565,6 +571,7 @@ def get_payment_entry_for_employee(dt, dn, party_amount=None, bank_account=None,
 	pe.payment_type = payment_type
 	pe.company = doc.company
 	pe.cost_center = doc.get("cost_center")
+	pe.project = proyecto_de_compania(project, doc.company)
 	pe.posting_date = posting_date or reference_date
 	pe.mode_of_payment = doc.get("mode_of_payment")
 	pe.party_type = "Employee"

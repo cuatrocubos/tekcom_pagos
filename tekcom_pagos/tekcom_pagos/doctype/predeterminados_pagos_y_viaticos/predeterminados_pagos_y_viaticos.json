@@ -26,7 +26,12 @@
   "aprobador_predeterminado_compras",
   "column_break_kukg",
   "flota_section",
-  "aprobador_predeterminado_flota"
+  "aprobador_predeterminado_flota",
+  "reconocimiento_de_ingresos_section",
+  "cuenta_proyectos_en_proceso",
+  "cuenta_reconocimiento_ingreso",
+  "column_break_reconocimiento",
+  "generar_proceso_reconocimiento_mensual"
  ],
  "fields": [
   {
@@ -157,12 +162,40 @@
    "label": "Aprobador Predeterminado",
    "options": "User",
    "reqd": 1
+  },
+  {
+   "fieldname": "reconocimiento_de_ingresos_section",
+   "fieldtype": "Section Break",
+   "label": "Reconocimiento de Ingresos de Proyectos"
+  },
+  {
+   "fieldname": "cuenta_proyectos_en_proceso",
+   "fieldtype": "Link",
+   "label": "Cuenta de Proyectos en Proceso (Activo)",
+   "options": "Account",
+   "description": "Ingreso por percibir de proyectos. Cuenta de activo sin tipo."
+  },
+  {
+   "fieldname": "cuenta_reconocimiento_ingreso",
+   "fieldtype": "Link",
+   "label": "Cuenta de Reconocimiento de Ingreso (Ingreso)",
+   "options": "Account"
+  },
+  {
+   "fieldname": "column_break_reconocimiento",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "generar_proceso_reconocimiento_mensual",
+   "fieldtype": "Check",
+   "label": "Crear Proceso de Reconocimiento Mensual",
+   "description": "El primer d\u00eda de cada mes se crea y calcula el proceso del mes anterior. Los asientos se generan desde el proceso."
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-07-17 07:53:24.471094",
+ "modified": "2026-11-16 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Tekcom Pagos",
  "name": "Predeterminados Pagos y Viaticos",

@@ -1,0 +1,152 @@
+{
+ "actions": [],
+ "autoname": "field:categoria",
+ "creation": "2026-11-16 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "categoria",
+  "orden",
+  "column_break_cat",
+  "es_predeterminada",
+  "disabled",
+  "section_break_desc",
+  "descripcion",
+  "section_break_cuentas",
+  "cuentas"
+ ],
+ "fields": [
+  {
+   "fieldname": "categoria",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Categoría",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "orden",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Orden"
+  },
+  {
+   "fieldname": "column_break_cat",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Recibe los gastos de cuentas que no están asignadas a ninguna categoría.",
+   "fieldname": "es_predeterminada",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Predeterminada"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Deshabilitada"
+  },
+  {
+   "fieldname": "section_break_desc",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "descripcion",
+   "fieldtype": "Small Text",
+   "label": "Descripción"
+  },
+  {
+   "fieldname": "section_break_cuentas",
+   "fieldtype": "Section Break",
+   "label": "Cuentas de Gasto"
+  },
+  {
+   "description": "Cuentas de gasto (o grupos de cuentas) cuyo costo se agrupa en esta categoría, por compañía.",
+   "fieldname": "cuentas",
+   "fieldtype": "Table",
+   "label": "Cuentas",
+   "options": "Cuenta de Categoria de Presupuesto"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Categoria de Presupuesto",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Gestor de Presupuestos de Proyectos",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Projects Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Projects User",
+   "share": 1
+  }
+ ],
+ "sort_field": "orden",
+ "sort_order": "ASC",
+ "states": [],
+ "track_changes": 1
+}

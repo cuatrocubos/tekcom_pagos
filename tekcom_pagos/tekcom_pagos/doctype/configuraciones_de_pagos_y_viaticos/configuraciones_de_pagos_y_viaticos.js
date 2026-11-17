@@ -3,6 +3,23 @@
 
 frappe.ui.form.on("Configuraciones de Pagos y Viaticos", {
 	setup(frm) {
+    // cuentas de Reconocimiento de Ingresos de Proyectos: solo de la compañía de la fila (mismas reglas que el servidor)
+    frm.set_query("cuenta_proyectos_en_proceso", "predeterminados_de_pagos_y_viaticos", (doc, cdt, cdn) => ({
+      filters: [
+        ["Account", "company", "=", locals[cdt][cdn].company],
+        ["Account", "root_type", "=", "Asset"],
+        ["Account", "is_group", "=", 0],
+        ["Account", "account_type", "not in", ["Receivable", "Payable", "Bank", "Cash", "Stock"]],
+      ],
+    }));
+    frm.set_query("cuenta_reconocimiento_ingreso", "predeterminados_de_pagos_y_viaticos", (doc, cdt, cdn) => ({
+      filters: {
+        company: locals[cdt][cdn].company,
+        root_type: "Income",
+        is_group: 0,
+      },
+    }));
+
     frappe.call({
       method: "tekcom_pagos.tekcom_pagos.utils.get_users_by_role",
       args: {

@@ -18,6 +18,7 @@ from tekcom_pagos.tekcom_pagos.utils import (
 	get_advance_payment_journal_entries,
 	get_party_account as get_party_account_from_utils
 )
+from tekcom_pagos.events.proyecto_desde_centro_de_costo import proyecto_de_compania
 
 class LiquidaciondeViaticos(Document):
 	def before_save(self):
@@ -770,6 +771,7 @@ class LiquidaciondeViaticos(Document):
 				"account": cuentas.get(expense.expense_type) or get_expense_claim_account(expense.expense_type, self.company)["account"],
 				"debit_in_account_currency": expense.subtotal,
 				"cost_center": expense.cost_center or cost_center,
+				"project": proyecto_de_compania(expense.project or self.project, je.company),
 				"user_remark": "Fecha: {0}\nProveedor: {1}\nFactura No.: {2}\nDescripcion: {3}".format(
 					expense.expense_date,
 					expense.nombre_proveedor,
@@ -784,7 +786,8 @@ class LiquidaciondeViaticos(Document):
 				je.append("accounts", {
 					"account": tax_details.account_head,
 					"debit_in_account_currency": self.total_impuestos,
-					"cost_center": tax_details.cost_center
+					"cost_center": tax_details.cost_center,
+					"project": proyecto_de_compania(self.project, je.company),
 				})
 			else:
 				frappe.throw(_("No se pudo obtener la configuración de impuestos para la empresa {0}").format(je.company))

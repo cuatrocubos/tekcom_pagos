@@ -10,6 +10,27 @@ from frappe.utils import get_link_to_form
 class ConfiguracionesdePagosyViaticos(Document):
 	def validate(self):
 		self.has_user_changed();	
+		self.validate_cuentas_reconocimiento()
+
+	def validate_cuentas_reconocimiento(self):
+		for row in self.predeterminados_de_pagos_y_viaticos:
+			for fieldname, root_type in (("cuenta_proyectos_en_proceso", "Asset"), ("cuenta_reconocimiento_ingreso", "Income")):
+				account = row.get(fieldname)
+				if not account:
+					continue
+				datos = frappe.get_cached_value("Account", account, ["company", "root_type", "is_group", "account_type"], as_dict=True)
+				if datos.company != row.company or datos.root_type != root_type or datos.is_group:
+					frappe.throw(
+						_("Fila {0}: la cuenta {1} debe ser una cuenta de {2} de {3} que no sea grupo.").format(
+							row.idx, frappe.bold(account), _(root_type), row.company
+						)
+					)
+				if fieldname == "cuenta_proyectos_en_proceso" and datos.account_type in ("Receivable", "Payable", "Bank", "Cash", "Stock"):
+					frappe.throw(
+						_("Fila {0}: la cuenta {1} no puede ser de tipo {2}: el asiento de reconocimiento no lleva tercero.").format(
+							row.idx, frappe.bold(account), _(datos.account_type)
+						)
+					)
 
 	def has_user_changed(self):
 		old_doc = self.get_doc_before_save()
@@ -178,3 +199,24 @@ def get_componentes_viaticos():
 
 	# only needed when the employee moved to another company; checked where it is used
 	return frappe._dict(deduccion=deduccion, reembolso=reembolso, deduccion_intercompania=deduccion_intercompania)
+
+
+def get_cuentas_reconocimiento(company, throw=True):
+	"""Accounts of the monthly project income recognition for `company`."""
+	row = frappe.db.get_value(
+		"Predeterminados Pagos y Viaticos",
+		{"parent": "Configuraciones de Pagos y Viaticos", "parentfield": "predeterminados_de_pagos_y_viaticos", "company": company},
+		["cuenta_proyectos_en_proceso", "cuenta_reconocimiento_ingreso", "generar_proceso_reconocimiento_mensual"],
+		as_dict=True,
+	) or frappe._dict()
+	if throw and not (row.cuenta_proyectos_en_proceso and row.cuenta_reconocimiento_ingreso):
+		frappe.throw(
+			_("Configure las cuentas de Reconocimiento de Ingresos de Proyectos de {0} en {1}").format(
+				frappe.bold(company), get_link_to_form("Configuraciones de Pagos y Viaticos", "Configuraciones de Pagos y Viaticos")
+			)
+		)
+	return frappe._dict(
+		activo=row.cuenta_proyectos_en_proceso,
+		ingreso=row.cuenta_reconocimiento_ingreso,
+		generar_mensual=row.generar_proceso_reconocimiento_mensual,
+	)

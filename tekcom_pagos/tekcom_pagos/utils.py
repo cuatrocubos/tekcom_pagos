@@ -45,6 +45,7 @@ from tekcom_pagos.tekcom_pagos.doctype.configuraciones_de_pagos_y_viaticos.confi
 	get_configuraciones_de_pagos,
 	get_configuraciones_cuentas
 )
+from tekcom_pagos.events.proyecto_desde_centro_de_costo import proyecto_de_compania
 
 def get_employee_cost_center(employee):
 	payroll_cost_center = frappe.db.get_value("Employee", employee, "payroll_cost_center")
@@ -368,6 +369,7 @@ def get_payment_entry_for_employee(
 	pe.payment_type = payment_type
 	pe.company = doc.company
 	pe.cost_center = doc.get("cost_center")
+	pe.project = proyecto_de_compania(ref_doc.get("project"), doc.company)
 	pe.posting_date = posting_date or reference_date
 	pe.mode_of_payment = doc.get("mode_of_payment")
 	pe.party_type = "Employee"
@@ -519,6 +521,7 @@ def make_journal_entry_for_payment_solicitud_de_pago(dt, dn, reference_doctype, 
 			"party_type": "Customer",
 			"account_type": "Receivable",
 			"cost_center": reference_doc.cost_center,
+			"project": proyecto_de_compania(reference_doc.get("project"), reference_doc.company),
 			"party": receivable_party,
 		}
 	)
@@ -528,6 +531,7 @@ def make_journal_entry_for_payment_solicitud_de_pago(dt, dn, reference_doctype, 
 		{
 			"account": bank.account,
 			"cost_center": reference_doc.cost_center,
+			"project": proyecto_de_compania(reference_doc.get("project"), reference_doc.company),
 			"credit_in_account_currency": doc.advance_amount,
 			"account_currency": advance_account_currency,
 			"exchange_rate": flt(doc.exchange_rate),
@@ -648,6 +652,7 @@ def make_journal_entry_for_payment_solicitud_de_viaticos(dt, dn, reference_docty
 			"party_type": "Customer",
 			"account_type": "Receivable",
 			"cost_center": reference_doc.cost_center,
+			"project": proyecto_de_compania(reference_doc.get("project"), reference_doc.company),
 			"party": receivable_party,
 		}
 	)
@@ -657,6 +662,7 @@ def make_journal_entry_for_payment_solicitud_de_viaticos(dt, dn, reference_docty
 		{
 			"account": bank.account,
 			"cost_center": reference_doc.cost_center,
+			"project": proyecto_de_compania(reference_doc.get("project"), reference_doc.company),
 			"credit_in_account_currency": doc.advance_amount,
 			"account_currency": advance_account_currency,
 			"exchange_rate": flt(doc.exchange_rate),
