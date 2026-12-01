@@ -61,6 +61,9 @@ function mostrar_presupuesto(frm, { resumen: r, borrador, currency }) {
 			.map(
 				(c) => `<tr>
 					<td>${frappe.utils.escape_html(c.categoria)}</td>
+					<td class="text-right">${c.porcentaje_avance != null ? `${flt(c.porcentaje_avance, 1)}%` : "-"}</td>
+					<td class="text-right" style="color: var(--${c.incurrido > c.presupuesto_costo ? "red" : "gray"}-600)">
+						${c.presupuesto_costo ? `${flt((c.incurrido / c.presupuesto_costo) * 100, 1)}%` : "-"}</td>
 					<td class="text-right">${dinero(c.presupuesto_costo)}</td>
 					<td class="text-right">${dinero(c.incurrido)}</td>
 					<td class="text-right" style="color: var(--${c.incurrido > c.presupuesto_costo ? "red" : "gray"}-600)">
@@ -69,7 +72,8 @@ function mostrar_presupuesto(frm, { resumen: r, borrador, currency }) {
 			)
 			.join("");
 		html += `<table class="table table-sm table-bordered small" style="margin-top: var(--margin-sm)">
-			<thead><tr><th>${__("Categoría")}</th><th class="text-right">${__("Presupuesto")}</th>
+			<thead><tr><th>${__("Categoría")}</th><th class="text-right">${__("% Avance")}</th>
+			<th class="text-right">${__("% Costo")}</th><th class="text-right">${__("Presupuesto")}</th>
 			<th class="text-right">${__("Ejecutado")}</th><th class="text-right">${__("Disponible")}</th></tr></thead>
 			<tbody>${filas}</tbody></table>`;
 	}

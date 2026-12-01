@@ -92,7 +92,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Reportes",
-   "link_count": 4,
+   "link_count": 5,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -129,6 +129,16 @@
   {
    "hidden": 0,
    "is_query_report": 1,
+   "label": "Avance Mensual por Categoría",
+   "link_count": 0,
+   "link_to": "Avance Mensual por Categoria",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
    "label": "Profitability Analysis",
    "link_count": 0,
    "link_to": "Profitability Analysis",
@@ -155,7 +165,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-01 12:00:00.000000",
+ "modified": "2026-12-01 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Presupuestos",
  "name": "Presupuestos de Proyectos",

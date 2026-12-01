@@ -61,6 +61,14 @@ frappe.ui.form.on("Presupuesto de Proyecto", {
 			__("Ver")
 		);
 		frm.add_custom_button(
+			__("Avance Mensual por Categoría"),
+			() => frappe.set_route("query-report", "Avance Mensual por Categoria", {
+				company: frm.doc.company,
+				project: frm.doc.project,
+			}),
+			__("Ver")
+		);
+		frm.add_custom_button(
 			__("Costos Diferidos"),
 			() => frappe.set_route("query-report", "Costos Diferidos de Proyecto", {
 				company: frm.doc.company,

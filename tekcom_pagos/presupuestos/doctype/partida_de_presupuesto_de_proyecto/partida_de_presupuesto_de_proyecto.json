@@ -9,7 +9,9 @@
   "descripcion",
   "venta",
   "costo",
-  "margen"
+  "margen",
+  "porcentaje_avance",
+  "porcentaje_costo"
  ],
  "fields": [
   {
@@ -18,40 +20,65 @@
    "in_list_view": 1,
    "label": "Categoría",
    "options": "Categoria de Presupuesto",
-   "reqd": 1
+   "reqd": 1,
+   "columns": 2
   },
   {
    "fieldname": "descripcion",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Descripción"
+   "label": "Descripción",
+   "columns": 1
   },
   {
    "fieldname": "venta",
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Precio de Venta (sin ISV)",
-   "options": "currency"
+   "options": "currency",
+   "columns": 2
   },
   {
    "fieldname": "costo",
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Costo (sin ISV)",
-   "options": "currency"
+   "options": "currency",
+   "columns": 2
   },
   {
    "fieldname": "margen",
    "fieldtype": "Percent",
    "in_list_view": 1,
    "label": "Margen",
-   "read_only": 1
+   "read_only": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "porcentaje_avance",
+   "fieldtype": "Percent",
+   "label": "% Avance",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Avance registrado en el último reconocimiento mensual enviado."
+  },
+  {
+   "fieldname": "porcentaje_costo",
+   "fieldtype": "Percent",
+   "label": "% Costo",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Costo incurrido de la categoría ÷ costo presupuestado."
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-11-16 12:00:00.000000",
+ "modified": "2026-12-01 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Presupuestos",
  "name": "Partida de Presupuesto de Proyecto",

@@ -6,6 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, get_link_to_form, getdate
 
+from tekcom_pagos.presupuestos.costeo import actualizar_resumen_presupuestos
 from tekcom_pagos.presupuestos.diferimiento import crear_liberacion
 from tekcom_pagos.presupuestos.reconocimiento import (
 	calcular_reconocimiento,
@@ -121,6 +122,7 @@ class ReconocimientodeIngresodeProyecto(Document):
 			if advertencias:
 				frappe.msgprint("<br>".join(advertencias), title=_("Saldos después del cierre"), indicator="orange")
 		self.actualizar_proceso()
+		actualizar_resumen_presupuestos([self.presupuesto])
 
 	def on_cancel(self):
 		self.ignore_linked_doctypes = LIGADOS_IGNORADOS
@@ -145,6 +147,7 @@ class ReconocimientodeIngresodeProyecto(Document):
 				self.presupuesto,
 				{"estado": "Activo", "fecha_cierre": None, "reconocimiento_cierre": None},
 			)
+		actualizar_resumen_presupuestos([self.presupuesto])
 
 	def get_presupuesto(self):
 		presupuesto = frappe.get_doc("Presupuesto de Proyecto", self.presupuesto)

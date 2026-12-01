@@ -413,6 +413,26 @@ def get_resumen_proyecto(project):
 	return {"resumen": resumen, "borrador": borrador, "currency": frappe.get_cached_value("Company", company, "default_currency")}
 
 
+def _actualizar_partidas(presupuesto, por_categoria):
+	"""% avance and % costo of each budget line (its category)."""
+	categorias = {c.categoria: c for c in por_categoria or []}
+	for row in frappe.get_all(
+		"Partida de Presupuesto de Proyecto",
+		filters={"parent": presupuesto, "parenttype": "Presupuesto de Proyecto"},
+		fields=["name", "categoria", "costo"],
+	):
+		c = categorias.get(row.categoria) or frappe._dict()
+		frappe.db.set_value(
+			"Partida de Presupuesto de Proyecto",
+			row.name,
+			{
+				"porcentaje_avance": flt(c.porcentaje_avance),
+				"porcentaje_costo": flt(c.incurrido) / flt(row.costo) * 100 if flt(row.costo) else 0,
+			},
+			update_modified=False,
+		)
+
+
 def actualizar_resumen_presupuestos(presupuestos):
 	"""Store the summary on the budgets (list/number cards only; reports compute live)."""
 	por_compania = defaultdict(list)
@@ -426,9 +446,10 @@ def actualizar_resumen_presupuestos(presupuestos):
 
 	ahora = now_datetime()
 	for company, filas in por_compania.items():
-		resumen = get_resumen([project for _, project in filas], company)
+		resumen = get_resumen([project for _, project in filas], company, por_categoria=True)
 		for name, project in filas:
 			r = resumen[project]
+			_actualizar_partidas(name, r.por_categoria)
 			diferido = sum(d.saldo for d in get_costo_diferido(project, company).values())
 			frappe.db.set_value(
 				"Presupuesto de Proyecto",
