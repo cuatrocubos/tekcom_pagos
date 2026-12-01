@@ -23,26 +23,43 @@ class PresupuestodeProyecto(Document):
 			frappe.throw(_("Reabra el presupuesto antes de cancelarlo."))
 
 	def validate(self):
-		project = frappe.db.get_value("Project", self.project, ["company", "cost_center", "project_name"], as_dict=True)
+		project = frappe.db.get_value(
+			"Project",
+			self.project,
+			["company", "cost_center", "project_name", "expected_start_date", "expected_end_date"],
+			as_dict=True,
+		)
 		self.company = project.company
 		self.cost_center = project.cost_center
 		self.project_name = project.project_name
+		self.fecha_inicio = project.expected_start_date
+		self.fecha_fin_estimada = project.expected_end_date
 		self.currency = frappe.get_cached_value("Company", self.company, "default_currency")
 		if self.is_new() or self.docstatus == 0:
 			self.estado = "Borrador"
 
-		self.validate_sales_order()
+		self.validate_ordenes_de_venta()
 		self.validate_partidas()
 		self.calcular_totales()
 
-	def validate_sales_order(self):
-		if not self.sales_order:
-			return
-		so = frappe.db.get_value("Sales Order", self.sales_order, ["docstatus", "company", "project", "customer"], as_dict=True)
-		if so.docstatus != 1 or so.company != self.company:
-			frappe.throw(_("La Orden de Venta {0} debe estar enviada y ser de {1}.").format(self.sales_order, self.company))
-		if so.project and so.project != self.project:
-			frappe.throw(_("La Orden de Venta {0} es del proyecto {1}.").format(self.sales_order, so.project))
+	def validate_ordenes_de_venta(self):
+		vistas = set()
+		for row in self.ordenes_de_venta:
+			if row.sales_order in vistas:
+				frappe.throw(_("Fila {0}: la Orden de Venta {1} está repetida.").format(row.idx, frappe.bold(row.sales_order)))
+			vistas.add(row.sales_order)
+			so = frappe.db.get_value(
+				"Sales Order",
+				row.sales_order,
+				["docstatus", "company", "project", "transaction_date", "base_net_total"],
+				as_dict=True,
+			)
+			if so.docstatus != 1 or so.company != self.company:
+				frappe.throw(_("La Orden de Venta {0} debe estar enviada y ser de {1}.").format(row.sales_order, self.company))
+			if so.project and so.project != self.project:
+				frappe.throw(_("La Orden de Venta {0} es del proyecto {1}.").format(row.sales_order, so.project))
+			row.fecha = so.transaction_date
+			row.monto = so.base_net_total
 
 	def validate_partidas(self):
 		vistas = set()

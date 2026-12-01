@@ -13,3 +13,5 @@ tekcom_pagos.patches.v15_0.cerrar_viaticos_2025
 tekcom_pagos.patches.v15_0.reiniciar_liquidaciones_pendientes
 tekcom_pagos.patches.v15_0.crear_categorias_de_presupuesto
 tekcom_pagos.patches.v15_0.migrar_presupuestos_de_gastos
+tekcom_pagos.patches.v15_0.set_customer_name_presupuesto_de_proyecto
+tekcom_pagos.patches.v15_0.set_fechas_proyecto_presupuesto_de_proyecto

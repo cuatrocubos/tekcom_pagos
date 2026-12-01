@@ -6,16 +6,29 @@ const METODO = "tekcom_pagos.presupuestos.doctype.presupuesto_de_proyecto.presup
 frappe.ui.form.on("Presupuesto de Proyecto", {
 	setup(frm) {
 		frm.set_query("project", () => ({ filters: { status: ["!=", "Cancelled"] } }));
-		frm.set_query("sales_order", () => {
+		frm.set_query("sales_order", "ordenes_de_venta", () => {
 			const filters = { docstatus: 1 };
 			if (frm.doc.company) filters.company = frm.doc.company;
 			if (frm.doc.customer) filters.customer = frm.doc.customer;
+			if (frm.doc.project) filters.project = ["in", [frm.doc.project, ""]];
+			const elegidas = (frm.doc.ordenes_de_venta || []).map((r) => r.sales_order).filter(Boolean);
+			if (elegidas.length) filters.name = ["not in", elegidas];
 			return { filters };
 		});
 		frm.set_query("categoria", "partidas", () => ({ filters: { disabled: 0 } }));
 	},
 
 	refresh(frm) {
+		if (frm.doc.docstatus === 0) {
+			frm.add_custom_button(
+				__("Obtener Órdenes de Venta"),
+				() => {
+					if (!frm.doc.project) return frappe.msgprint(__("Seleccione primero el proyecto."));
+					cargar_ordenes_de_venta(frm, { avisar: true });
+				},
+				__("Acciones")
+			);
+		}
 		if (frm.doc.docstatus !== 1) return;
 
 		if (flt(frm.doc.facturado) > 0 && frm.doc.estado === "Activo") {
@@ -64,17 +77,82 @@ frappe.ui.form.on("Presupuesto de Proyecto", {
 		}
 	},
 
-	sales_order(frm) {
-		if (!frm.doc.sales_order) return;
-		frappe.db.get_value("Sales Order", frm.doc.sales_order, ["base_net_total", "customer"]).then(({ message }) => {
-			if (!message) return;
-			if (!frm.doc.customer) frm.set_value("customer", message.customer);
-			if (!flt(frm.doc.valor_contrato) || flt(frm.doc.valor_contrato) !== flt(message.base_net_total)) {
-				frm.set_value("valor_contrato", message.base_net_total);
-			}
+	// En un presupuesto nuevo, el proyecto trae sus órdenes de venta enviadas.
+	project(frm) {
+		if (!frm.is_new()) return;
+		frm.clear_table("ordenes_de_venta");
+		frm.refresh_field("ordenes_de_venta");
+		cargar_ordenes_de_venta(frm);
+	},
+
+	// customer llega por fetch desde project, y ese fetch no dispara el de
+	// customer.customer_name en el cliente: se completa aquí.
+	customer(frm) {
+		if (!frm.doc.customer) return frm.set_value("customer_name", "");
+		frappe.db.get_value("Customer", frm.doc.customer, "customer_name").then(({ message }) => {
+			frm.set_value("customer_name", message?.customer_name || "");
 		});
 	},
+
 });
+
+frappe.ui.form.on("Orden de Venta de Presupuesto de Proyecto", {
+	sales_order(frm, cdt, cdn) {
+		const so = locals[cdt][cdn].sales_order;
+		if (!so || frm.doc.customer) return;
+		frappe.db.get_value("Sales Order", so, "customer").then(({ message }) => {
+			if (message?.customer && !frm.doc.customer) frm.set_value("customer", message.customer);
+		});
+	},
+	monto: sumar_ordenes_de_venta,
+	ordenes_de_venta_remove: sumar_ordenes_de_venta,
+});
+
+// Agrega las órdenes de venta enviadas del proyecto que aún no están en la tabla.
+function cargar_ordenes_de_venta(frm, { avisar = false } = {}) {
+	if (!frm.doc.project) return;
+	const project = frm.doc.project;
+	// company del proyecto (el fetch de company puede no haber llegado aún)
+	return frappe.db
+		.get_value("Project", project, "company")
+		.then(({ message }) =>
+			frappe.db.get_list("Sales Order", {
+				filters: { project, company: message.company, docstatus: 1 },
+				fields: ["name", "transaction_date", "base_net_total"],
+				order_by: "transaction_date asc",
+				limit: 0,
+			})
+		)
+		.then((ordenes) => {
+			if (frm.doc.project !== project) return; // cambió mientras cargaba
+			const existentes = new Set((frm.doc.ordenes_de_venta || []).map((r) => r.sales_order));
+			const nuevas = ordenes.filter((so) => !existentes.has(so.name));
+			for (const so of nuevas) {
+				frm.add_child("ordenes_de_venta", {
+					sales_order: so.name,
+					fecha: so.transaction_date,
+					monto: so.base_net_total,
+				});
+			}
+			frm.refresh_field("ordenes_de_venta");
+			sumar_ordenes_de_venta(frm);
+			if (avisar) {
+				frappe.show_alert({
+					message: nuevas.length
+						? __("Se agregaron {0} órdenes de venta.", [nuevas.length])
+						: __("No hay órdenes de venta nuevas para el proyecto."),
+					indicator: nuevas.length ? "green" : "blue",
+				});
+			}
+		});
+}
+
+// El valor del contrato es la suma de las órdenes de venta; sigue siendo editable
+// para contratos sin orden de venta.
+function sumar_ordenes_de_venta(frm) {
+	const total = (frm.doc.ordenes_de_venta || []).reduce((s, r) => s + flt(r.monto), 0);
+	if (total && flt(frm.doc.valor_contrato) !== flt(total)) frm.set_value("valor_contrato", total);
+}
 
 frappe.ui.form.on("Partida de Presupuesto de Proyecto", {
 	venta: calcular_totales,

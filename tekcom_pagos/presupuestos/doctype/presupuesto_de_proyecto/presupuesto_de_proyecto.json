@@ -9,13 +9,15 @@
   "project",
   "project_name",
   "customer",
-  "sales_order",
+  "customer_name",
   "column_break_proy",
   "company",
   "cost_center",
   "currency",
   "estado",
   "amended_from",
+  "section_break_ordenes",
+  "ordenes_de_venta",
   "section_break_contrato",
   "valor_contrato",
   "fecha_inicio",
@@ -80,11 +82,11 @@
    "options": "Customer"
   },
   {
-   "description": "Opcional. El valor del contrato se toma de su total neto (sin ISV).",
-   "fieldname": "sales_order",
-   "fieldtype": "Link",
-   "label": "Orden de Venta",
-   "options": "Sales Order"
+   "fetch_from": "customer.customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Nombre del Cliente",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_proy",
@@ -137,6 +139,18 @@
    "read_only": 1
   },
   {
+   "fieldname": "section_break_ordenes",
+   "fieldtype": "Section Break",
+   "label": "Órdenes de Venta"
+  },
+  {
+   "description": "Opcional. El valor del contrato se toma de la suma de sus totales netos (sin ISV).",
+   "fieldname": "ordenes_de_venta",
+   "fieldtype": "Table",
+   "label": "Órdenes de Venta",
+   "options": "Orden de Venta de Presupuesto de Proyecto"
+  },
+  {
    "fieldname": "section_break_contrato",
    "fieldtype": "Section Break",
    "label": "Contrato"
@@ -152,12 +166,16 @@
   {
    "fieldname": "fecha_inicio",
    "fieldtype": "Date",
-   "label": "Fecha de Inicio"
+   "label": "Fecha de Inicio",
+   "fetch_from": "project.expected_start_date",
+   "read_only": 1
   },
   {
    "fieldname": "fecha_fin_estimada",
    "fieldtype": "Date",
-   "label": "Fecha de Finalización Estimada"
+   "label": "Fecha de Finalización Estimada",
+   "fetch_from": "project.expected_end_date",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_contrato",
@@ -355,7 +373,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-16 12:00:00.000000",
+ "modified": "2026-11-30 23:08:05.646558",
  "modified_by": "Administrator",
  "module": "Presupuestos",
  "name": "Presupuesto de Proyecto",
