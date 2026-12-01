@@ -18,8 +18,8 @@ Módulo *Presupuestos* (`tekcom_pagos/presupuestos`):
 - Reportes: *Presupuesto vs Ejecucion de Proyectos*, *Detalle de Gastos de Proyecto*.
 - Los documentos toman el proyecto de su centro de costo cuando no lo traen (`events/proyecto_desde_centro_de_costo.py`).
 
-*Presupuesto de Gastos* (Solicitudes de Pagos) sigue funcionando para centros de costo; para proyectos lo reemplaza el
-Presupuesto de Proyecto.
+*Presupuesto de Gastos* se retiró: el Presupuesto de Proyecto es el único presupuesto. El patch
+`migrar_presupuestos_de_gastos` convierte los presupuestos enviados en Presupuestos de Proyecto en borrador.
 
 #### License
 

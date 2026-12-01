@@ -14,7 +14,6 @@ from erpnext.accounts.doctype.bank_account.bank_account import (
 	 get_party_bank_account,
 )
 from erpnext.accounts.utils import (
-	get_fiscal_year,
 	get_account_currency, 
 	get_balance_on, 
 	get_outstanding_invoices
@@ -45,15 +44,11 @@ from tekcom_pagos.tekcom_pagos.utils import (
 	get_payment_entry_for_employee,
 )
 
-from tekcom_pagos.solicitudes_de_pagos.doctype.presupuesto_de_gastos.presupuesto_de_gastos import actualizar_presupuesto_de_gastos
 from tekcom_pagos.viaticos.doctype.liquidacion_de_viaticos.liquidacion_de_viaticos import get_fecha_contabilizacion
 
 class SolicituddeViaticos(Document):
 	def onload(self):
 		self.set_onload("tiene_anticipo", bool(self.get_employee_advance()))
-
-	def on_update(self):
-		actualizar_presupuesto_de_gastos(project=self.project, cost_center=self.cost_center)
 
 	def before_save(self):
 		if self.workflow_status == 'Rejected':
@@ -409,44 +404,6 @@ def get_cuadrillas_solicitante(company, employee):
 def get_cuadrilla_details(cuadrilla):
 	cuadrilla_doc = frappe.get_doc("Cuadrilla", cuadrilla)
 	return cuadrilla_doc
-
-@frappe.whitelist()
-def get_presupuesto_disponible(company, fecha, cost_center):
-	if not frappe.db.exists("Cost Center", cost_center):
-		frappe.throw(_("Invalid Cost Center: {1}").format("Cost Center", cost_center))
-		
-	current_fiscal_year = get_fiscal_year(nowdate(), as_dict=True)
-	
-	presupuesto_de_centro_costos = frappe.db.get_last_doc(
-		"Presupuesto de Gastos", 
-		filters={
-			"docstatus": 1, 
-			"company": company, 
-			"fiscal_year": current_fiscal_year.name,
-			"cost_center": cost_center
-		}
-	).as_dict()
-	
-	company_wise_presupuesto_disponible = frappe.get_all(
-		"Solicitud de Viaticos",
-		filters={
-			"docstatus": 1,
-			"company": company,
-			"cost_center": cost_center,
-			"fecha_solicitud": (
-				"between",
-				[current_fiscal_year.year_start_date, current_fiscal_year.year_end_date],
-			)
-		},
-		 group_by="company",
-		fields=[
-			"company",
-			 "sum(total_anticipo_solicitado) as total_anticipo_solicitado",
-			"sum(total_anticipo_aprobado) as total_anticipo_aprobado",
-		]
-	)
-	
-	return presupuesto_de_centro_costos
 
 def get_solicitudes_sin_liquidar(employee, exclude=None):
 	"""Solicitudes in progress or paid that have no liquidacion sent for review yet"""
