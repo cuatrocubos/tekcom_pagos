@@ -16,7 +16,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Presupuestos",
-   "link_count": 3,
+   "link_count": 4,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -26,6 +26,16 @@
    "label": "Presupuesto de Proyecto",
    "link_count": 0,
    "link_to": "Presupuesto de Proyecto",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Ajuste de Presupuesto de Proyecto",
+   "link_count": 0,
+   "link_to": "Ajuste de Presupuesto de Proyecto",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -165,7 +175,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-01 14:00:00.000000",
+ "modified": "2026-12-01 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Presupuestos",
  "name": "Presupuestos de Proyectos",

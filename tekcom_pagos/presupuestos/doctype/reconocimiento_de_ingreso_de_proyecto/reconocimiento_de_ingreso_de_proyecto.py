@@ -26,6 +26,7 @@ CAMPOS_CALCULADOS = (
 	"porcentaje_costo",
 	"porcentaje_avance",
 	"ingreso_devengado",
+	"ajuste_por_presupuesto",
 	"facturado_a_la_fecha",
 	"ingreso_reconocido_acumulado_anterior",
 	"ingreso_reconocido_acumulado",

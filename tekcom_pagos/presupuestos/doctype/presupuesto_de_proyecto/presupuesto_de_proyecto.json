@@ -52,6 +52,8 @@
   "fecha_cierre",
   "column_break_cierre",
   "reconocimiento_cierre",
+  "section_break_revisiones",
+  "revisiones",
   "section_break_notas",
   "notas"
  ],
@@ -387,12 +389,28 @@
    "read_only": 1,
    "no_copy": 1,
    "description": "Costo de facturas de compra trasladado a proyectos en proceso y aún no liberado (incluye liberaciones en borrador)."
+  },
+  {
+   "fieldname": "section_break_revisiones",
+   "fieldtype": "Section Break",
+   "label": "Revisiones",
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:(doc.revisiones || []).length"
+  },
+  {
+   "fieldname": "revisiones",
+   "fieldtype": "Table",
+   "label": "Revisiones",
+   "options": "Revision de Presupuesto de Proyecto",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Ajustes aprobados por contabilidad (Acciones → Ajustar Presupuesto)."
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-01 13:00:00.000000",
+ "modified": "2026-12-01 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Presupuestos",
  "name": "Presupuesto de Proyecto",

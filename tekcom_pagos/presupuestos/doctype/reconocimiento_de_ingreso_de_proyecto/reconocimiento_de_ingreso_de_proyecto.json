@@ -32,6 +32,7 @@
   "porcentaje_avance",
   "column_break_calculo",
   "ingreso_devengado",
+  "ajuste_por_presupuesto",
   "facturado_a_la_fecha",
   "ingreso_reconocido_acumulado_anterior",
   "ingreso_reconocido_acumulado",
@@ -228,6 +229,15 @@
    "read_only": 1
   },
   {
+   "fieldname": "ajuste_por_presupuesto",
+   "fieldtype": "Currency",
+   "label": "Incluye Ajuste de Presupuesto",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "depends_on": "eval:doc.ajuste_por_presupuesto",
+   "description": "Parte del devengado que viene de ajustes del presupuesto aprobados desde el reconocimiento anterior: el avance anterior revaluado con los precios de venta actuales."
+  },
+  {
    "fieldname": "facturado_a_la_fecha",
    "fieldtype": "Currency",
    "label": "Facturado a la Fecha (sin ISV)",
@@ -329,7 +339,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-01 12:00:00.000000",
+ "modified": "2026-12-01 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Presupuestos",
  "name": "Reconocimiento de Ingreso de Proyecto",

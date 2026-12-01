@@ -54,27 +54,27 @@ def get_cuentas(company):
 
 
 def get_ultimo_avance(project, hasta=None, excluir=None):
-	"""Last submitted Mensual of the project: {name, fecha_periodo, porcentaje_avance, categorias: {categoria: %}}."""
+	"""Last submitted Mensual of the project: {name, fecha_periodo, porcentaje_avance, ingreso_devengado,
+	categorias: {categoria: %}, ventas: {categoria: sale price used then}}."""
 	filters = {"project": project, "docstatus": 1, "tipo": "Mensual"}
 	if hasta:
 		filters["fecha_periodo"] = ["<=", getdate(hasta)]
 	if excluir:
 		filters["name"] = ["!=", excluir]
 	ultimo = frappe.get_all(
-		DOCTYPE, filters=filters, fields=["name", "fecha_periodo", "porcentaje_avance"],
+		DOCTYPE, filters=filters, fields=["name", "fecha_periodo", "porcentaje_avance", "ingreso_devengado"],
 		order_by="fecha_periodo desc, creation desc", limit=1,
 	)
 	if not ultimo:
-		return frappe._dict(categorias={}, porcentaje_avance=0.0)
+		return frappe._dict(categorias={}, ventas={}, porcentaje_avance=0.0, ingreso_devengado=0.0)
 	ultimo = ultimo[0]
-	ultimo.categorias = dict(
-		frappe.get_all(
-			"Avance de Categoria de Reconocimiento",
-			filters={"parent": ultimo.name, "parenttype": DOCTYPE},
-			fields=["categoria", "porcentaje_avance"],
-			as_list=True,
-		)
+	filas = frappe.get_all(
+		"Avance de Categoria de Reconocimiento",
+		filters={"parent": ultimo.name, "parenttype": DOCTYPE},
+		fields=["categoria", "porcentaje_avance", "venta"],
 	)
+	ultimo.categorias = {f.categoria: flt(f.porcentaje_avance) for f in filas}
+	ultimo.ventas = {f.categoria: flt(f.venta) for f in filas}
 	return ultimo
 
 
@@ -116,6 +116,12 @@ def calcular_reconocimiento(presupuesto, fecha_periodo, tipo="Mensual", avance=N
 	incurrido = flt(sum(costos.values()), 2)
 	contrato = flt(presupuesto.valor_contrato)
 	devengado = flt(sum(f.ingreso_devengado for f in filas), 2)
+	# progress already recognized, revalued at today's sale prices, minus what it was worth then: the catch-up
+	# from budget adjustments (sale price changes, categories added or removed) that this month recognizes
+	ajuste_presupuesto = 0.0
+	if tipo == "Mensual" and anterior_avance.get("name"):
+		revaluado = sum(flt(f.venta * f.porcentaje_anterior / 100, 2) for f in filas)
+		ajuste_presupuesto = flt(revaluado - flt(anterior_avance.ingreso_devengado), 2)
 	facturado = flt(get_facturado([project], company, hasta=fecha_periodo).get(project), 2)
 	anterior = flt(get_reconocido([project], excluir=excluir).get(project), 2)
 	objetivo = max(0.0, flt(devengado - facturado, 2))
@@ -125,6 +131,12 @@ def calcular_reconocimiento(presupuesto, fecha_periodo, tipo="Mensual", avance=N
 
 	if tipo == "Mensual":
 		monto = max(0.0, flt(objetivo - anterior, 2))
+		if ajuste_presupuesto:
+			advertencias.append(
+				_("El devengado incluye {0} por ajuste del presupuesto: el avance anterior revaluado con los precios de venta actuales.").format(
+					_moneda(ajuste_presupuesto)
+				)
+			)
 		if sugerida > 0:
 			advertencias.append(
 				_("Lo reconocido ({0}) excede lo devengado no facturado ({1}): contabilidad puede registrar una Reversión de {2}.").format(
@@ -172,6 +184,7 @@ def calcular_reconocimiento(presupuesto, fecha_periodo, tipo="Mensual", avance=N
 		porcentaje_costo=flt(incurrido / costo * 100, 2) if costo else 0,
 		porcentaje_avance=flt(devengado / venta * 100, 2) if venta else 0,
 		ingreso_devengado=devengado,
+		ajuste_por_presupuesto=ajuste_presupuesto,
 		facturado_a_la_fecha=facturado,
 		ingreso_reconocido_acumulado_anterior=anterior,
 		ingreso_reconocido_acumulado=flt(anterior + monto, 2),
@@ -256,6 +269,8 @@ def crear_journal_entry(reconocimiento):
 		_moneda(reconocimiento.valor_contrato),
 		_moneda(reconocimiento.facturado_a_la_fecha),
 	)
+	if flt(reconocimiento.get("ajuste_por_presupuesto")):
+		detalle += _(" | incluye ajuste de presupuesto {0}").format(_moneda(reconocimiento.ajuste_por_presupuesto))
 
 	je = frappe.new_doc("Journal Entry")
 	je.voucher_type = "Journal Entry"

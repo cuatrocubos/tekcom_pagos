@@ -1,0 +1,108 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 15:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "categoria",
+  "descripcion",
+  "venta_anterior",
+  "venta",
+  "costo_anterior",
+  "costo",
+  "column_break_dif",
+  "diferencia_venta",
+  "diferencia_costo",
+  "porcentaje_avance"
+ ],
+ "fields": [
+  {
+   "fieldname": "categoria",
+   "fieldtype": "Link",
+   "label": "Categoría",
+   "options": "Categoria de Presupuesto",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "descripcion",
+   "fieldtype": "Data",
+   "label": "Descripción",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "venta_anterior",
+   "fieldtype": "Currency",
+   "label": "Venta Anterior",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "venta",
+   "fieldtype": "Currency",
+   "label": "Precio de Venta (sin ISV)",
+   "options": "currency",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "costo_anterior",
+   "fieldtype": "Currency",
+   "label": "Costo Anterior",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "costo",
+   "fieldtype": "Currency",
+   "label": "Costo (sin ISV)",
+   "options": "currency",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "column_break_dif",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "diferencia_venta",
+   "fieldtype": "Currency",
+   "label": "Diferencia Venta",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "diferencia_costo",
+   "fieldtype": "Currency",
+   "label": "Diferencia Costo",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "porcentaje_avance",
+   "fieldtype": "Percent",
+   "label": "% Avance Actual",
+   "read_only": 1,
+   "description": "Avance del último reconocimiento mensual: el cambio de precio de venta revalúa este avance."
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-01 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Partida de Ajuste de Presupuesto",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1
+}

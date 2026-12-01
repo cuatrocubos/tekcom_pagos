@@ -12,5 +12,6 @@ def get_data():
 		"transactions": [
 			{"label": _("Proyecto"), "items": ["Project", "Sales Order"]},
 			{"label": _("Reconocimiento"), "items": ["Reconocimiento de Ingreso de Proyecto", "Journal Entry"]},
+			{"label": _("Ajustes"), "items": ["Ajuste de Presupuesto de Proyecto"]},
 		],
 	}

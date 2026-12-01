@@ -52,23 +52,7 @@ class PresupuestodeProyecto(Document):
 		self.calcular_totales()
 
 	def validate_ordenes_de_venta(self):
-		vistas = set()
-		for row in self.ordenes_de_venta:
-			if row.sales_order in vistas:
-				frappe.throw(_("Fila {0}: la Orden de Venta {1} está repetida.").format(row.idx, frappe.bold(row.sales_order)))
-			vistas.add(row.sales_order)
-			so = frappe.db.get_value(
-				"Sales Order",
-				row.sales_order,
-				["docstatus", "company", "project", "transaction_date", "base_net_total"],
-				as_dict=True,
-			)
-			if so.docstatus != 1 or so.company != self.company:
-				frappe.throw(_("La Orden de Venta {0} debe estar enviada y ser de {1}.").format(row.sales_order, self.company))
-			if so.project and so.project != self.project:
-				frappe.throw(_("La Orden de Venta {0} es del proyecto {1}.").format(row.sales_order, so.project))
-			row.fecha = so.transaction_date
-			row.monto = so.base_net_total
+		validar_ordenes_de_venta(self)
 
 	def validate_partidas(self):
 		vistas = set()
@@ -136,6 +120,43 @@ class PresupuestodeProyecto(Document):
 
 	def on_cancel(self):
 		self.db_set("estado", "Cancelado")
+
+
+def validar_ordenes_de_venta(doc):
+	"""Sales Order rows of a budget or an adjustment: submitted, of the company and of the project (or none)."""
+	vistas = set()
+	for row in doc.ordenes_de_venta:
+		if row.sales_order in vistas:
+			frappe.throw(_("Fila {0}: la Orden de Venta {1} está repetida.").format(row.idx, frappe.bold(row.sales_order)))
+		vistas.add(row.sales_order)
+		so = frappe.db.get_value(
+			"Sales Order",
+			row.sales_order,
+			["docstatus", "company", "project", "transaction_date", "base_net_total"],
+			as_dict=True,
+		)
+		if so.docstatus != 1 or so.company != doc.company:
+			frappe.throw(_("La Orden de Venta {0} debe estar enviada y ser de {1}.").format(row.sales_order, doc.company))
+		if so.project and so.project != doc.project:
+			frappe.throw(_("La Orden de Venta {0} es del proyecto {1}.").format(row.sales_order, so.project))
+		row.fecha = so.transaction_date
+		row.monto = so.base_net_total
+
+
+def get_ajuste_pendiente(presupuesto):
+	return frappe.db.get_value(
+		"Ajuste de Presupuesto de Proyecto", {"presupuesto": presupuesto, "docstatus": 0, "estado": "Pendiente"}, "name"
+	)
+
+
+@frappe.whitelist()
+def ajustar_presupuesto(name):
+	"""Saved pending adjustment of the budget, if any. Otherwise None: the form opens a new, unsaved adjustment
+	(nothing is created until the user saves it). The budget changes only when accounting approves it."""
+	doc = frappe.get_doc("Presupuesto de Proyecto", name)
+	frappe.has_permission("Ajuste de Presupuesto de Proyecto", "create", throw=True)
+	_validar_activo(doc)
+	return get_ajuste_pendiente(name)
 
 
 def _get_presupuesto_para_cambiar(name):

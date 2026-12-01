@@ -1,0 +1,361 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 15:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "presupuesto",
+  "project",
+  "project_name",
+  "column_break_enc",
+  "company",
+  "currency",
+  "estado",
+  "amended_from",
+  "section_break_motivo",
+  "motivo",
+  "column_break_motivo",
+  "comentario_contabilidad",
+  "section_break_ov",
+  "ordenes_de_venta",
+  "section_break_partidas",
+  "valor_contrato_anterior",
+  "column_break_contrato",
+  "valor_contrato",
+  "section_break_tabla",
+  "partidas",
+  "section_break_totales",
+  "total_venta_anterior",
+  "total_venta",
+  "diferencia_venta",
+  "column_break_totales",
+  "total_costo_anterior",
+  "total_costo",
+  "diferencia_costo",
+  "column_break_efecto",
+  "margen_anterior",
+  "margen",
+  "ajuste_reconocimiento_estimado",
+  "section_break_aprobacion",
+  "aprobado_por",
+  "column_break_aprobacion",
+  "fecha_aprobacion"
+ ],
+ "fields": [
+  {
+   "fieldname": "presupuesto",
+   "fieldtype": "Link",
+   "label": "Presupuesto",
+   "options": "Presupuesto de Proyecto",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Proyecto",
+   "options": "Project",
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Nombre del Proyecto",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_enc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Compañía",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Moneda",
+   "options": "Currency",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "estado",
+   "fieldtype": "Select",
+   "label": "Estado",
+   "options": "Pendiente\nAprobado\nRechazado",
+   "default": "Pendiente",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Ajuste de Presupuesto de Proyecto",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_motivo",
+   "fieldtype": "Section Break",
+   "label": "Motivo"
+  },
+  {
+   "fieldname": "motivo",
+   "fieldtype": "Small Text",
+   "label": "Motivo del Ajuste",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_motivo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "comentario_contabilidad",
+   "fieldtype": "Small Text",
+   "label": "Comentario de Contabilidad",
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "section_break_ov",
+   "fieldtype": "Section Break",
+   "label": "Órdenes de Venta",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "ordenes_de_venta",
+   "fieldtype": "Table",
+   "label": "Órdenes de Venta",
+   "options": "Orden de Venta de Presupuesto de Proyecto"
+  },
+  {
+   "fieldname": "section_break_partidas",
+   "fieldtype": "Section Break",
+   "label": "Partidas"
+  },
+  {
+   "fieldname": "valor_contrato_anterior",
+   "fieldtype": "Currency",
+   "label": "Valor del Contrato Anterior",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_contrato",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "valor_contrato",
+   "fieldtype": "Currency",
+   "label": "Valor del Contrato (sin ISV)",
+   "options": "currency",
+   "reqd": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "section_break_tabla",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "partidas",
+   "fieldtype": "Table",
+   "label": "Partidas",
+   "options": "Partida de Ajuste de Presupuesto",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_totales",
+   "fieldtype": "Section Break",
+   "label": "Efecto"
+  },
+  {
+   "fieldname": "total_venta_anterior",
+   "fieldtype": "Currency",
+   "label": "Venta Anterior",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_venta",
+   "fieldtype": "Currency",
+   "label": "Venta Nueva",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "diferencia_venta",
+   "fieldtype": "Currency",
+   "label": "Diferencia Venta",
+   "options": "currency",
+   "bold": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_totales",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_costo_anterior",
+   "fieldtype": "Currency",
+   "label": "Costo Anterior",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_costo",
+   "fieldtype": "Currency",
+   "label": "Costo Nuevo",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "diferencia_costo",
+   "fieldtype": "Currency",
+   "label": "Diferencia Costo",
+   "options": "currency",
+   "bold": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_efecto",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "margen_anterior",
+   "fieldtype": "Percent",
+   "label": "Margen Anterior",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margen",
+   "fieldtype": "Percent",
+   "label": "Margen Nuevo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ajuste_reconocimiento_estimado",
+   "fieldtype": "Currency",
+   "label": "Ajuste Estimado al Ingreso Devengado",
+   "options": "currency",
+   "bold": 1,
+   "read_only": 1,
+   "description": "Diferencia de precio de venta × % de avance actual de cada categoría. Se reconoce (o queda como reversión sugerida) en el próximo reconocimiento mensual."
+  },
+  {
+   "fieldname": "section_break_aprobacion",
+   "fieldtype": "Section Break",
+   "label": "Aprobación"
+  },
+  {
+   "fieldname": "aprobado_por",
+   "fieldtype": "Link",
+   "label": "Aprobado / Rechazado por",
+   "options": "User",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_aprobacion",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fecha_aprobacion",
+   "fieldtype": "Datetime",
+   "label": "Fecha",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-01 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Ajuste de Presupuesto de Proyecto",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "submit": 1
+  },
+  {
+   "role": "Projects Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Gestor de Presupuestos de Proyectos",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "is_submittable": 1,
+ "autoname": "format:AJP-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "track_changes": 1,
+ "title_field": "project_name",
+ "search_fields": "project,presupuesto,estado"
+}

@@ -40,6 +40,20 @@ frappe.ui.form.on("Presupuesto de Proyecto", {
 			);
 		}
 
+		frappe.db
+			.get_value("Ajuste de Presupuesto de Proyecto", { presupuesto: frm.doc.name, docstatus: 0, estado: "Pendiente" }, "name")
+			.then(({ message }) => {
+				if (message?.name) {
+					frm.dashboard.add_comment(
+						__("Ajuste {0} pendiente de aprobación de contabilidad.", [
+							`<a href="/app/ajuste-de-presupuesto-de-proyecto/${message.name}">${message.name}</a>`,
+						]),
+						"orange",
+						true
+					);
+				}
+			});
+
 		frm.add_custom_button(__("Actualizar Resumen"), () => {
 			frappe.call({ method: `${METODO}.actualizar_resumen`, args: { name: frm.doc.name } }).then(() => frm.reload_doc());
 		});
@@ -95,6 +109,19 @@ frappe.ui.form.on("Presupuesto de Proyecto", {
 				__("Acciones")
 			);
 			frm.add_custom_button(__("Diferir Facturas Pendientes"), () => diferir_facturas_pendientes(frm), __("Acciones"));
+			frm.add_custom_button(
+				__("Ajustar Presupuesto"),
+				() =>
+					frappe
+						.call({ method: `${METODO}.ajustar_presupuesto`, args: { name: frm.doc.name }, freeze: true })
+						.then(({ message }) =>
+							// a saved pending adjustment opens; otherwise a new one that only exists once saved
+							message
+								? frappe.set_route("Form", "Ajuste de Presupuesto de Proyecto", message)
+								: frappe.new_doc("Ajuste de Presupuesto de Proyecto", { presupuesto: frm.doc.name })
+						),
+				__("Acciones")
+			);
 			frm.add_custom_button(__("Cerrar Presupuesto"), () => cerrar_presupuesto(frm), __("Acciones"));
 		} else if (frm.doc.estado === "Cerrado") {
 			frm.add_custom_button(__("Reabrir Presupuesto"), () => {

@@ -1,0 +1,91 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 15:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "ajuste",
+  "fecha",
+  "aprobado_por",
+  "valor_contrato",
+  "diferencia_venta",
+  "diferencia_costo",
+  "motivo"
+ ],
+ "fields": [
+  {
+   "fieldname": "ajuste",
+   "fieldtype": "Link",
+   "label": "Ajuste",
+   "options": "Ajuste de Presupuesto de Proyecto",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "fecha",
+   "fieldtype": "Date",
+   "label": "Fecha de Aprobación",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "aprobado_por",
+   "fieldtype": "Link",
+   "label": "Aprobado por",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "valor_contrato",
+   "fieldtype": "Currency",
+   "label": "Valor del Contrato",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "diferencia_venta",
+   "fieldtype": "Currency",
+   "label": "Diferencia Venta",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "diferencia_costo",
+   "fieldtype": "Currency",
+   "label": "Diferencia Costo",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "motivo",
+   "fieldtype": "Small Text",
+   "label": "Motivo",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-01 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Revision de Presupuesto de Proyecto",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1
+}
