@@ -50,7 +50,7 @@ function mostrar_presupuesto(frm, { resumen: r, borrador, currency }) {
 		${celda(__("Costo Presupuestado"), dinero(r.presupuesto_costo))}
 		${celda(__("Comprometido (OC)"), dinero(r.comprometido))}
 		${celda(__("Costo Incurrido"), dinero(r.incurrido), r.excede_presupuesto ? "red" : null)}
-		${celda(__("% Avance (costo)"), r.presupuesto ? `${flt(r.porcentaje_avance, 1)}%` : "-")}
+		${celda(__("% Avance / % Costo"), r.presupuesto ? `${flt(r.porcentaje_avance, 1)}% / ${flt(r.porcentaje_costo, 1)}%` : "-")}
 		${celda(__("Ingreso por Percibir"), dinero(r.reconocido))}
 		${celda(__("Facturado / Cobrado"), `${dinero(r.facturado)} / ${dinero(r.cobrado)}`)}
 		${celda(__("Utilidad a la Fecha"), dinero(r.utilidad_a_la_fecha), r.utilidad_a_la_fecha < 0 ? "red" : "green")}

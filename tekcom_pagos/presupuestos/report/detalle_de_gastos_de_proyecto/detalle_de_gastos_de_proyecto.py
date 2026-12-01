@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
-from tekcom_pagos.presupuestos.costeo import get_resolvedor_de_categorias
+from tekcom_pagos.presupuestos.costeo import get_resolvedor_de_categorias, sin_traslados_de_costo
 
 
 def execute(filters=None):
@@ -32,6 +32,7 @@ def execute(filters=None):
 			& (gle.is_cancelled == 0)
 			& (account.root_type == "Expense")
 			& (gle.voucher_type != "Period Closing Voucher")
+			& sin_traslados_de_costo(gle)
 		)
 		.orderby(gle.posting_date)
 		.orderby(gle.creation)

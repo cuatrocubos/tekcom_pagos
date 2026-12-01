@@ -1,0 +1,105 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "categoria",
+  "venta",
+  "costo",
+  "costo_incurrido",
+  "column_break_avance",
+  "porcentaje_costo",
+  "porcentaje_anterior",
+  "porcentaje_avance",
+  "ingreso_devengado"
+ ],
+ "fields": [
+  {
+   "fieldname": "categoria",
+   "fieldtype": "Link",
+   "label": "Categoría",
+   "options": "Categoria de Presupuesto",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "venta",
+   "fieldtype": "Currency",
+   "label": "Precio de Venta",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "costo",
+   "fieldtype": "Currency",
+   "label": "Costo Presupuestado",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "costo_incurrido",
+   "fieldtype": "Currency",
+   "label": "Costo Incurrido",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_avance",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "porcentaje_costo",
+   "fieldtype": "Percent",
+   "label": "% Costo (referencia)",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Costo incurrido ÷ costo presupuestado de la categoría. Solo de referencia."
+  },
+  {
+   "fieldname": "porcentaje_anterior",
+   "fieldtype": "Percent",
+   "label": "% Avance Anterior",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "porcentaje_avance",
+   "fieldtype": "Percent",
+   "label": "% Avance",
+   "bold": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Avance acumulado de la categoría al fin del período (0 a 100)."
+  },
+  {
+   "fieldname": "ingreso_devengado",
+   "fieldtype": "Currency",
+   "label": "Ingreso Devengado",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-01 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Avance de Categoria de Reconocimiento",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

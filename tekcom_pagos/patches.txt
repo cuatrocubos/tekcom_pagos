@@ -15,3 +15,4 @@ tekcom_pagos.patches.v15_0.crear_categorias_de_presupuesto
 tekcom_pagos.patches.v15_0.migrar_presupuestos_de_gastos
 tekcom_pagos.patches.v15_0.set_customer_name_presupuesto_de_proyecto
 tekcom_pagos.patches.v15_0.set_fechas_proyecto_presupuesto_de_proyecto
+tekcom_pagos.patches.v15_0.set_presupuesto_en_asientos_de_proyecto

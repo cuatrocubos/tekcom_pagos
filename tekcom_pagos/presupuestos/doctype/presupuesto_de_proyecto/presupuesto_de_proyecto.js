@@ -61,13 +61,33 @@ frappe.ui.form.on("Presupuesto de Proyecto", {
 			__("Ver")
 		);
 		frm.add_custom_button(
+			__("Costos Diferidos"),
+			() => frappe.set_route("query-report", "Costos Diferidos de Proyecto", {
+				company: frm.doc.company,
+				project: frm.doc.project,
+			}),
+			__("Ver")
+		);
+		frm.add_custom_button(
 			__("Reconocimientos"),
 			() => frappe.set_route("List", "Reconocimiento de Ingreso de Proyecto", { project: frm.doc.project }),
 			__("Ver")
 		);
 
 		if (frm.doc.estado === "Activo") {
-			frm.add_custom_button(__("Cerrar Presupuesto"), () => cerrar_presupuesto(frm));
+			if (frm.doc.reconocer_ingresos) {
+				frm.add_custom_button(__("Registrar Avance"), () => registrar_avance(frm), __("Acciones"));
+			}
+			frm.add_custom_button(
+				__("Reversar Reconocimiento"),
+				() =>
+					frappe
+						.call({ method: `${METODO}.nueva_reversion`, args: { name: frm.doc.name }, freeze: true })
+						.then(({ message }) => frappe.set_route("Form", "Reconocimiento de Ingreso de Proyecto", message)),
+				__("Acciones")
+			);
+			frm.add_custom_button(__("Diferir Facturas Pendientes"), () => diferir_facturas_pendientes(frm), __("Acciones"));
+			frm.add_custom_button(__("Cerrar Presupuesto"), () => cerrar_presupuesto(frm), __("Acciones"));
 		} else if (frm.doc.estado === "Cerrado") {
 			frm.add_custom_button(__("Reabrir Presupuesto"), () => {
 				frappe.confirm(__("¿Reabrir el presupuesto?"), () =>
@@ -192,10 +212,11 @@ function cerrar_presupuesto(frm) {
 				.call({ method: `${METODO}.cerrar_presupuesto`, args: { name: frm.doc.name, fecha_cierre: values.fecha_cierre }, freeze: true })
 				.then(({ message }) => {
 					dialog.hide();
-					if (message && message.journal_entry) {
+					const asientos = [message?.journal_entry, message?.journal_entry_costo].filter(Boolean);
+					if (asientos.length) {
 						frappe.msgprint(
-							__("Se creó el asiento de cierre {0} en borrador.", [
-								`<a href="/app/journal-entry/${message.journal_entry}">${message.journal_entry}</a>`,
+							__("Se crearon en borrador los asientos de cierre: {0}", [
+								asientos.map((je) => `<a href="/app/journal-entry/${je}">${je}</a>`).join(", "),
 							])
 						);
 					}
@@ -210,15 +231,92 @@ function cerrar_presupuesto(frm) {
 			.then(({ message }) => {
 				const c = message.calculo;
 				const monto = flt(c.monto_del_mes);
+				const costo = flt(c.total_liberacion);
+				const fecha = frappe.datetime.str_to_user(c.posting_date);
 				dialog.fields_dict.resumen.$wrapper.html(
-					monto
-						? `<p>${__("Se reversará el ingreso por percibir reconocido")}: <b>${format_currency(-monto, frm.doc.currency)}</b>
-							(${__("asiento en borrador del {0}", [frappe.datetime.str_to_user(c.posting_date)])}).</p>`
-						: `<p>${__("No hay ingreso por percibir que reversar.")}</p>`
+					(monto
+						? `<p>${__("Se reversará el ingreso por percibir reconocido")}: <b>${format_currency(-monto, frm.doc.currency)}</b>.</p>`
+						: `<p>${__("No hay ingreso por percibir que reversar.")}</p>`) +
+						(costo
+							? `<p>${__("Se liberará al gasto el costo diferido en proyectos en proceso")}: <b>${format_currency(costo, frm.doc.currency)}</b>.</p>`
+							: `<p>${__("No hay costo diferido que liberar.")}</p>`) +
+						(monto || costo ? `<p class="text-muted">${__("Asientos en borrador del {0}.", [fecha])}</p>` : "")
 				);
 			});
 	};
 	dialog.fields_dict.fecha_cierre.df.onchange = mostrar;
 	dialog.show();
 	mostrar();
+}
+
+// Borrador mensual donde el proyecto registra su % de avance por categoría.
+function registrar_avance(frm) {
+	const fin_mes_anterior = frappe.datetime.add_days(frappe.datetime.month_start(), -1);
+	frappe.prompt(
+		{ fieldname: "fecha_periodo", fieldtype: "Date", label: __("Mes"), default: fin_mes_anterior, reqd: 1 },
+		({ fecha_periodo }) =>
+			frappe
+				.call({ method: `${METODO}.registrar_avance`, args: { name: frm.doc.name, fecha_periodo }, freeze: true })
+				.then(({ message }) => frappe.set_route("Form", "Reconocimiento de Ingreso de Proyecto", message)),
+		__("Registrar Avance"),
+		__("Abrir")
+	);
+}
+
+// Facturas de compra del proyecto cuyo costo aún está en el gasto: contabilidad elige cuáles trasladar.
+function diferir_facturas_pendientes(frm) {
+	frappe.call({ method: `${METODO}.get_facturas_pendientes_de_diferir`, args: { name: frm.doc.name } }).then(({ message }) => {
+		const facturas = message || [];
+		if (!facturas.length) {
+			return frappe.msgprint(__("No hay facturas de compra con costo pendiente de diferir para este proyecto."));
+		}
+		const dialog = new frappe.ui.Dialog({
+			title: __("Diferir Facturas Pendientes"),
+			size: "large",
+			fields: [
+				{
+					fieldname: "posting_date",
+					fieldtype: "Date",
+					label: __("Fecha de Contabilización"),
+					default: frappe.datetime.get_today(),
+					reqd: 1,
+				},
+				{
+					fieldname: "ayuda",
+					fieldtype: "HTML",
+					options: `<p class="text-muted">${__("Seleccione las facturas cuyo costo se trasladará a proyectos en proceso. Se crea un asiento enviado por factura.")}</p>`,
+				},
+				{
+					fieldname: "facturas",
+					fieldtype: "Table",
+					cannot_add_rows: true,
+					in_place_edit: false,
+					data: facturas.map((f) => ({ ...f, proveedor: f.supplier_name || f.supplier })),
+					fields: [
+						{ fieldname: "factura", fieldtype: "Link", options: "Purchase Invoice", label: __("Factura"), in_list_view: 1, read_only: 1 },
+						{ fieldname: "posting_date", fieldtype: "Date", label: __("Fecha"), in_list_view: 1, read_only: 1 },
+						{ fieldname: "proveedor", fieldtype: "Data", label: __("Proveedor"), in_list_view: 1, read_only: 1 },
+						{ fieldname: "monto", fieldtype: "Currency", label: __("Costo"), in_list_view: 1, read_only: 1 },
+					],
+				},
+			],
+			primary_action_label: __("Diferir Seleccionadas"),
+			primary_action(values) {
+				const elegidas = dialog.fields_dict.facturas.grid.get_selected_children().map((r) => r.factura);
+				if (!elegidas.length) return frappe.msgprint(__("Seleccione al menos una factura."));
+				frappe
+					.call({
+						method: `${METODO}.diferir_facturas_pendientes`,
+						args: { name: frm.doc.name, facturas: elegidas, posting_date: values.posting_date },
+						freeze: true,
+					})
+					.then(({ message }) => {
+						dialog.hide();
+						frappe.show_alert({ message: __("Se crearon {0} asientos de diferimiento.", [(message || []).length]), indicator: "green" });
+						frappe.call({ method: `${METODO}.actualizar_resumen`, args: { name: frm.doc.name } }).then(() => frm.reload_doc());
+					});
+			},
+		});
+		dialog.show();
+	});
 }

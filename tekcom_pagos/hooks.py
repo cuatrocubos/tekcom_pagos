@@ -163,6 +163,12 @@ doc_events = {
   },
 }
 
+# Project cost of a submitted Purchase Invoice moves to its proyecto en proceso account (presupuestos/diferimiento.py)
+doc_events["Purchase Invoice"].update({
+  "on_submit": "tekcom_pagos.presupuestos.diferimiento.on_submit_purchase_invoice",
+  "before_cancel": "tekcom_pagos.presupuestos.diferimiento.before_cancel_purchase_invoice",
+})
+
 # Scheduled Tasks
 # ---------------
 

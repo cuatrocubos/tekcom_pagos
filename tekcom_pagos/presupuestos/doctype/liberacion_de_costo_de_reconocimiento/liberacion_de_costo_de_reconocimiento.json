@@ -1,0 +1,81 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "cuenta_gasto",
+  "cuenta_proyecto_en_proceso",
+  "diferido",
+  "liberado_anterior",
+  "saldo",
+  "monto"
+ ],
+ "fields": [
+  {
+   "fieldname": "cuenta_gasto",
+   "fieldtype": "Link",
+   "label": "Cuenta de Gasto",
+   "options": "Account",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "cuenta_proyecto_en_proceso",
+   "fieldtype": "Link",
+   "label": "Cuenta de Proyecto en Proceso",
+   "options": "Account",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "diferido",
+   "fieldtype": "Currency",
+   "label": "Diferido",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "liberado_anterior",
+   "fieldtype": "Currency",
+   "label": "Liberado Anterior",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "saldo",
+   "fieldtype": "Currency",
+   "label": "Saldo por Liberar",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "monto",
+   "fieldtype": "Currency",
+   "label": "Monto a Liberar",
+   "options": "Company:company:default_currency",
+   "in_list_view": 1,
+   "columns": 2,
+   "bold": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-01 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Liberacion de Costo de Reconocimiento",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

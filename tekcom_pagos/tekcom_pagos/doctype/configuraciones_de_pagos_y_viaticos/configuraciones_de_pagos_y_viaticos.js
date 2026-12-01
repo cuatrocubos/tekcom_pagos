@@ -20,6 +20,18 @@ frappe.ui.form.on("Configuraciones de Pagos y Viaticos", {
       },
     }));
 
+    frm.set_query("cuenta_gasto", "cuentas_proyectos_en_proceso", (doc, cdt, cdn) => ({
+      filters: { company: locals[cdt][cdn].company, root_type: "Expense", is_group: 0 },
+    }));
+    frm.set_query("cuenta_proyecto_en_proceso", "cuentas_proyectos_en_proceso", (doc, cdt, cdn) => ({
+      filters: [
+        ["Account", "company", "=", locals[cdt][cdn].company],
+        ["Account", "root_type", "=", "Asset"],
+        ["Account", "is_group", "=", 0],
+        ["Account", "account_type", "not in", ["Receivable", "Payable", "Bank", "Cash", "Stock"]],
+      ],
+    }));
+
     frappe.call({
       method: "tekcom_pagos.tekcom_pagos.utils.get_users_by_role",
       args: {

@@ -4,15 +4,24 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, get_link_to_form, getdate, today
+from frappe.utils import add_months, flt, get_link_to_form, getdate, today
 
+from tekcom_pagos.presupuestos import diferimiento
 from tekcom_pagos.presupuestos.costeo import actualizar_resumen_presupuestos
-from tekcom_pagos.presupuestos.reconocimiento import calcular_reconocimiento, crear_reconocimiento
+from tekcom_pagos.presupuestos.reconocimiento import (
+	DOCTYPE as RECONOCIMIENTO,
+	calcular_reconocimiento,
+	crear_reconocimiento,
+	get_fin_de_periodo,
+	get_o_crear_borrador_mensual,
+	nuevo_reconocimiento,
+)
 
 
 class PresupuestodeProyecto(Document):
-	# recognitions are computed per project, so cancelling (to amend) a budget does not touch them
-	LIGADOS_IGNORADOS = ("Reconocimiento de Ingreso de Proyecto", "Proceso de Reconocimiento de Ingresos")
+	# recognitions and entries belong to the project: cancelling (to amend) a budget does not touch them, and the
+	# amendment takes them over on submit
+	LIGADOS_IGNORADOS = ("Reconocimiento de Ingreso de Proyecto", "Proceso de Reconocimiento de Ingresos", "Journal Entry")
 
 	def onload(self):
 		self.ignore_linked_doctypes = self.LIGADOS_IGNORADOS
@@ -100,12 +109,30 @@ class PresupuestodeProyecto(Document):
 					get_link_to_form(self.doctype, otro)
 				)
 			)
-		if not flt(self.total_costo):
-			frappe.msgprint(_("El presupuesto no tiene costo: no se reconocerá ingreso por percibir."), indicator="orange")
 		self.estado = "Activo"
 
 	def on_submit(self):
+		self.heredar_documentos()
 		actualizar_resumen_presupuestos([self.name])
+
+	def heredar_documentos(self):
+		"""An amendment takes over the recognitions and Journal Entries of the budgets it replaces, so its
+		Connections show the whole history of the project."""
+		anteriores, actual = [], self.amended_from
+		while actual and actual not in anteriores:
+			anteriores.append(actual)
+			actual = frappe.db.get_value(self.doctype, actual, "amended_from")
+		if not anteriores:
+			return
+		for doctype, fieldname in (
+			("Reconocimiento de Ingreso de Proyecto", "presupuesto"),
+			("Detalle de Proceso de Reconocimiento", "presupuesto"),
+			("Journal Entry", "presupuesto_de_proyecto"),
+		):
+			frappe.db.sql(
+				f"update `tab{doctype}` set `{fieldname}` = %s where `{fieldname}` in %s",
+				(self.name, tuple(anteriores)),
+			)
 
 	def on_cancel(self):
 		self.db_set("estado", "Cancelado")
@@ -129,7 +156,7 @@ def actualizar_resumen(name):
 
 @frappe.whitelist()
 def get_cierre_propuesto(name, fecha_cierre=None):
-	"""Numbers of the closing entry, for the confirmation dialog."""
+	"""Numbers of the closing entries, for the confirmation dialog."""
 	doc = frappe.get_doc("Presupuesto de Proyecto", name)
 	doc.check_permission("read")
 	fecha = _get_fecha_cierre(doc, fecha_cierre)
@@ -138,19 +165,67 @@ def get_cierre_propuesto(name, fecha_cierre=None):
 
 @frappe.whitelist()
 def cerrar_presupuesto(name, fecha_cierre=None):
-	"""Reverse everything recognized for the project (Cierre) and close the budget."""
+	"""Reverse everything recognized, release every deferred cost (Cierre) and close the budget."""
 	doc = _get_presupuesto_para_cambiar(name)
 	if doc.estado == "Cerrado":
 		frappe.throw(_("El presupuesto ya está cerrado."))
 
 	fecha = _get_fecha_cierre(doc, fecha_cierre)
 	calculo = calcular_reconocimiento(doc, fecha, "Cierre")
-	if flt(calculo.monto_del_mes, 2):
+	if flt(calculo.monto_del_mes, 2) or flt(calculo.total_liberacion, 2):
 		rip = crear_reconocimiento(doc, fecha, tipo="Cierre")
-		return {"reconocimiento": rip.name, "journal_entry": rip.journal_entry}
+		return {"reconocimiento": rip.name, "journal_entry": rip.journal_entry, "journal_entry_costo": rip.journal_entry_costo}
 
 	doc.db_set({"estado": "Cerrado", "fecha_cierre": fecha, "reconocimiento_cierre": None})
 	return {}
+
+
+@frappe.whitelist()
+def registrar_avance(name, fecha_periodo=None):
+	"""Draft Mensual of the period (end of last month by default) where the project enters its progress."""
+	doc = frappe.get_doc("Presupuesto de Proyecto", name)
+	frappe.has_permission(RECONOCIMIENTO, "create", throw=True)
+	_validar_activo(doc)
+	fecha = get_fin_de_periodo(fecha_periodo or add_months(today(), -1))
+	return get_o_crear_borrador_mensual(doc, fecha).name
+
+
+@frappe.whitelist()
+def nueva_reversion(name, fecha=None):
+	"""Draft Reversión with the suggested amounts, for accounting to review and submit."""
+	doc = frappe.get_doc("Presupuesto de Proyecto", name)
+	frappe.has_permission(RECONOCIMIENTO, "submit", throw=True)
+	_validar_activo(doc)
+	borrador = frappe.db.get_value(RECONOCIMIENTO, {"project": doc.project, "tipo": "Reversión", "docstatus": 0}, "name")
+	if borrador:
+		return borrador
+	rip = nuevo_reconocimiento(doc, getdate(fecha or today()), "Reversión")
+	rip.insert()
+	return rip.name
+
+
+@frappe.whitelist()
+def get_facturas_pendientes_de_diferir(name):
+	doc = frappe.get_doc("Presupuesto de Proyecto", name)
+	doc.check_permission("read")
+	return diferimiento.get_facturas_pendientes(doc.project, doc.company)
+
+
+@frappe.whitelist()
+def diferir_facturas_pendientes(name, facturas, posting_date=None):
+	"""Catch-up chosen by accounting: defer the project's cost of earlier Purchase Invoices."""
+	doc = frappe.get_doc("Presupuesto de Proyecto", name)
+	frappe.has_permission("Journal Entry", "submit", throw=True)
+	_validar_activo(doc)
+	facturas = frappe.parse_json(facturas) if isinstance(facturas, str) else facturas
+	if not facturas:
+		frappe.throw(_("Seleccione al menos una factura."))
+	return diferimiento.diferir_facturas(doc.project, doc.company, facturas, getdate(posting_date or today()))
+
+
+def _validar_activo(doc):
+	if doc.docstatus != 1 or doc.estado != "Activo":
+		frappe.throw(_("El presupuesto {0} no está activo.").format(get_link_to_form(doc.doctype, doc.name)))
 
 
 @frappe.whitelist()

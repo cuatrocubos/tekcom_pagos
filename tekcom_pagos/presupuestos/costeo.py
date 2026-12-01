@@ -5,7 +5,11 @@ exclude ISV: costs come from GL Entry on Expense accounts (taxes post to asset/l
 the net amount of Sales Invoice items, commitments from Purchase Order item amounts.
 
 Period Closing Voucher rows are always excluded: once GL rows carry the project, the year-end closing would cancel
-the prior years' expenses of each project.
+the prior years' expenses of each project. Diferimiento / Liberación de Costo entries (diferimiento.py) are excluded
+too: they only move the cost between the expense and the proyecto en proceso accounts.
+
+Progress (% avance) is the one entered in the last submitted Mensual Reconocimiento; cost progress (% costo) is
+only a reference.
 """
 
 from collections import defaultdict
@@ -15,6 +19,7 @@ from frappe.query_builder import Criterion, CustomFunction
 from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import flt, getdate, now_datetime
 
+from tekcom_pagos.presupuestos.diferimiento import TIPOS_COSTO, get_costo_diferido
 from tekcom_pagos.tekcom_pagos.doctype.configuraciones_de_pagos_y_viaticos.configuraciones_de_pagos_y_viaticos import (
 	get_cuentas_reconocimiento,
 )
@@ -26,6 +31,13 @@ NullIf = CustomFunction("NULLIF", ["valor", "vacio"])
 
 def _projects(projects):
 	return [p for p in (projects or []) if p]
+
+
+def sin_traslados_de_costo(gle):
+	"""Criterion leaving out the GL rows of Diferimiento / Liberación de Costo Journal Entries."""
+	je = frappe.qb.DocType("Journal Entry")
+	traslados = frappe.qb.from_(je).select(je.name).where(je.tipo_asiento_presupuesto.isin(list(TIPOS_COSTO)))
+	return (gle.voucher_type != "Journal Entry") | gle.voucher_no.notin(traslados)
 
 
 def get_costo_incurrido(projects, company, hasta=None, desde=None, por_cuenta=False):
@@ -49,6 +61,7 @@ def get_costo_incurrido(projects, company, hasta=None, desde=None, por_cuenta=Fa
 			& (gle.is_cancelled == 0)
 			& (account.root_type == "Expense")
 			& (gle.voucher_type != "Period Closing Voucher")
+			& sin_traslados_de_costo(gle)
 		)
 		.groupby(gle.project)
 	)
@@ -283,6 +296,37 @@ def get_partidas(presupuestos):
 	return resultado
 
 
+def get_avance(projects, hasta=None):
+	"""Progress of the last submitted Mensual of each project: {project: {porcentaje_avance, categorias: {c: %}}}."""
+	projects = _projects(projects)
+	if not projects:
+		return {}
+	filters = {"project": ["in", projects], "docstatus": 1, "tipo": "Mensual"}
+	if hasta:
+		filters["fecha_periodo"] = ["<=", getdate(hasta)]
+	ultimos = {}
+	for row in frappe.get_all(
+		"Reconocimiento de Ingreso de Proyecto",
+		filters=filters,
+		fields=["name", "project", "porcentaje_avance"],
+		order_by="fecha_periodo desc, creation desc",
+	):
+		ultimos.setdefault(row.project, row)
+	categorias = defaultdict(dict)
+	if ultimos:
+		por_nombre = {r.name: r.project for r in ultimos.values()}
+		for row in frappe.get_all(
+			"Avance de Categoria de Reconocimiento",
+			filters={"parent": ["in", list(por_nombre)], "parenttype": "Reconocimiento de Ingreso de Proyecto"},
+			fields=["parent", "categoria", "porcentaje_avance"],
+		):
+			categorias[por_nombre[row.parent]][row.categoria] = flt(row.porcentaje_avance)
+	return {
+		p: frappe._dict(porcentaje_avance=flt(r.porcentaje_avance), categorias=categorias.get(p, {}))
+		for p, r in ultimos.items()
+	}
+
+
 def porcentaje_avance(costo_incurrido, costo_presupuestado):
 	"""Cost-to-cost progress as a fraction, capped at 1."""
 	if flt(costo_presupuestado) <= 0:
@@ -304,6 +348,7 @@ def get_resumen(projects, company, hasta=None, por_categoria=False):
 	cobrado = get_cobrado(projects, company, hasta=hasta)
 	reconocido = get_reconocido(projects, hasta=hasta)
 	contabilizado = get_reconocido_contabilizado(projects, company)
+	avance = get_avance(projects, hasta=hasta)
 	categorias = get_costo_por_categoria(projects, company, hasta=hasta, desde=desde) if por_categoria else {}
 	partidas = get_partidas([b.name for b in presupuestos.values()]) if por_categoria else {}
 
@@ -313,7 +358,7 @@ def get_resumen(projects, company, hasta=None, por_categoria=False):
 		venta = flt(b.valor_contrato)
 		costo = flt(b.total_costo)
 		gasto = flt(incurrido.get(project))
-		pct = porcentaje_avance(gasto, costo)
+		pct = flt((avance.get(project) or {}).get("porcentaje_avance")) / 100
 		ingreso = flt(reconocido.get(project)) + flt(facturado.get(project))
 		fila = frappe._dict(
 			project=project,
@@ -325,6 +370,7 @@ def get_resumen(projects, company, hasta=None, por_categoria=False):
 			comprometido=flt(comprometido.get(project)),
 			incurrido=gasto,
 			porcentaje_avance=pct * 100,
+			porcentaje_costo=porcentaje_avance(gasto, costo) * 100 if costo else 0,
 			ingreso_devengado=pct * venta,
 			reconocido=flt(reconocido.get(project)),
 			reconocido_contabilizado=flt(contabilizado.get(project)),
@@ -338,12 +384,14 @@ def get_resumen(projects, company, hasta=None, por_categoria=False):
 		if por_categoria:
 			gastos = categorias.get(project, {})
 			plan = partidas.get(b.name, {}) if b.name else {}
+			avance_cat = (avance.get(project) or {}).get("categorias") or {}
 			fila.por_categoria = [
 				frappe._dict(
 					categoria=categoria,
 					presupuesto_venta=flt(plan.get(categoria, {}).get("venta")),
 					presupuesto_costo=flt(plan.get(categoria, {}).get("costo")),
 					incurrido=flt(gastos.get(categoria)),
+					porcentaje_avance=avance_cat.get(categoria),
 				)
 				for categoria in _ordenar_categorias(set(plan) | set(gastos))
 			]
@@ -381,13 +429,16 @@ def actualizar_resumen_presupuestos(presupuestos):
 		resumen = get_resumen([project for _, project in filas], company)
 		for name, project in filas:
 			r = resumen[project]
+			diferido = sum(d.saldo for d in get_costo_diferido(project, company).values())
 			frappe.db.set_value(
 				"Presupuesto de Proyecto",
 				name,
 				{
 					"costo_incurrido": r.incurrido,
 					"comprometido": r.comprometido,
+					"costo_diferido": diferido,
 					"porcentaje_avance": r.porcentaje_avance,
+					"porcentaje_costo": r.porcentaje_costo,
 					"ingreso_reconocido": r.reconocido,
 					"facturado": r.facturado,
 					"cobrado": r.cobrado,

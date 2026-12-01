@@ -11,6 +11,7 @@ class ConfiguracionesdePagosyViaticos(Document):
 	def validate(self):
 		self.has_user_changed();	
 		self.validate_cuentas_reconocimiento()
+		self.validate_cuentas_proyectos_en_proceso()
 
 	def validate_cuentas_reconocimiento(self):
 		for row in self.predeterminados_de_pagos_y_viaticos:
@@ -31,6 +32,49 @@ class ConfiguracionesdePagosyViaticos(Document):
 							row.idx, frappe.bold(account), _(datos.account_type)
 						)
 					)
+
+	def validate_cuentas_proyectos_en_proceso(self):
+		"""Expense leaf → asset leaf (no party type) of the same company, one row per expense account."""
+		vistas = set()
+		for row in self.get("cuentas_proyectos_en_proceso") or []:
+			if row.cuenta_gasto in vistas:
+				frappe.throw(_("Proyectos en proceso, fila {0}: la cuenta {1} está repetida.").format(row.idx, frappe.bold(row.cuenta_gasto)))
+			vistas.add(row.cuenta_gasto)
+			for account, root_type in ((row.cuenta_gasto, "Expense"), (row.cuenta_proyecto_en_proceso, "Asset")):
+				datos = frappe.get_cached_value("Account", account, ["company", "root_type", "is_group", "account_type"], as_dict=True)
+				if datos.company != row.company or datos.root_type != root_type or datos.is_group:
+					frappe.throw(
+						_("Proyectos en proceso, fila {0}: la cuenta {1} debe ser una cuenta de {2} de {3} que no sea grupo.").format(
+							row.idx, frappe.bold(account), _(root_type), row.company
+						)
+					)
+				if root_type == "Asset" and datos.account_type in ("Receivable", "Payable", "Bank", "Cash", "Stock"):
+					frappe.throw(
+						_("Proyectos en proceso, fila {0}: la cuenta {1} no puede ser de tipo {2}.").format(
+							row.idx, frappe.bold(account), _(datos.account_type)
+						)
+					)
+
+		antes = self.get_doc_before_save()
+		if not antes:
+			return
+		ahora = {(r.company, r.cuenta_gasto): r.cuenta_proyecto_en_proceso for r in self.get("cuentas_proyectos_en_proceso") or []}
+		cambiadas = [
+			r.cuenta_gasto
+			for r in antes.get("cuentas_proyectos_en_proceso") or []
+			if ahora.get((r.company, r.cuenta_gasto)) != r.cuenta_proyecto_en_proceso
+		]
+		if cambiadas and frappe.db.sql(
+			"""select 1 from `tabJournal Entry Account` jea join `tabJournal Entry` je on je.name = jea.parent
+			where je.docstatus = 1 and je.tipo_asiento_presupuesto = 'Diferimiento de Costo' and jea.account in %s limit 1""",
+			(cambiadas,),
+		):
+			frappe.msgprint(
+				_("Ya hay costo diferido desde {0}: las liberaciones usarán la cuenta de proyecto en proceso configurada ahora.").format(
+					", ".join(cambiadas)
+				),
+				indicator="orange",
+			)
 
 	def has_user_changed(self):
 		old_doc = self.get_doc_before_save()

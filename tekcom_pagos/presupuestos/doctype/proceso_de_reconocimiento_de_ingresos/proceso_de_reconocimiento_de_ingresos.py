@@ -8,9 +8,9 @@ from frappe.utils import flt, get_link_to_form
 
 from tekcom_pagos.presupuestos.costeo import get_presupuestos
 from tekcom_pagos.presupuestos.reconocimiento import (
-	calcular_reconocimiento,
-	crear_reconocimiento,
+	DOCTYPE,
 	get_cuentas,
+	get_o_crear_borrador_mensual,
 	get_fin_de_periodo,
 	get_periodo,
 	get_posting_date,
@@ -32,7 +32,9 @@ class ProcesodeReconocimientodeIngresos(Document):
 
 	@frappe.whitelist()
 	def calcular(self):
-		"""(Re)compute a row per active budget of the company. Rows already generated are kept as they are."""
+		"""(Re)compute a row per active budget of the company. Each project gets a draft Mensual (pre-filled with the
+		previous progress) where it enters this month's progress; recalculating refreshes the drafts. Rows already
+		generated are kept as they are."""
 		self.check_permission("write")
 		get_cuentas(self.company)
 		generadas = {row.project: row for row in self.detalle if row.reconocimiento}
@@ -47,7 +49,7 @@ class ProcesodeReconocimientodeIngresos(Document):
 				continue
 
 			existente = frappe.db.get_value(
-				"Reconocimiento de Ingreso de Proyecto",
+				DOCTYPE,
 				{"project": project, "periodo": self.periodo, "tipo": "Mensual", "docstatus": 1},
 				["name", "journal_entry", "monto_del_mes"],
 				as_dict=True,
@@ -61,30 +63,47 @@ class ProcesodeReconocimientodeIngresos(Document):
 				})
 				continue
 
-			calculo = calcular_reconocimiento(presupuesto, self.fecha_periodo)
-			advertencias = list(calculo.advertencias)
 			posterior = frappe.db.get_value(
-				"Reconocimiento de Ingreso de Proyecto",
-				{"project": project, "docstatus": 1, "fecha_periodo": [">", self.fecha_periodo]},
-				"name",
+				DOCTYPE, {"project": project, "docstatus": 1, "fecha_periodo": [">", self.fecha_periodo]}, "name"
 			)
 			if posterior:
-				advertencias.append(_("Existe un reconocimiento posterior ({0}).").format(posterior))
+				self.append("detalle", {
+					"project": project, "presupuesto": presupuesto.name, "incluir": 0,
+					"advertencia": _("Existe un reconocimiento posterior ({0}).").format(posterior),
+				})
+				continue
+
+			frappe.db.savepoint("borrador_reconocimiento")
+			try:
+				borrador = get_o_crear_borrador_mensual(frappe.get_doc("Presupuesto de Proyecto", presupuesto.name), self.fecha_periodo, self.name)
+				if not borrador.is_new():
+					borrador.proceso = self.name
+					borrador.flags.ignore_permissions = True
+					borrador.save()
+			except Exception as e:
+				frappe.db.rollback(save_point="borrador_reconocimiento")
+				frappe.clear_messages()
+				self.append("detalle", {
+					"project": project, "presupuesto": presupuesto.name, "incluir": 0,
+					"advertencia": _("Error: {0}").format(frappe.utils.strip_html(str(e))),
+				})
+				continue
 
 			self.append("detalle", {
-				"incluir": 0 if posterior or not flt(calculo.monto_del_mes) else incluir_anterior.get(project, 1),
+				"incluir": 0 if not flt(borrador.monto_del_mes) else incluir_anterior.get(project, 1),
 				"project": project,
 				"presupuesto": presupuesto.name,
-				"valor_contrato": calculo.valor_contrato,
-				"costo_presupuestado": calculo.costo_presupuestado,
-				"costo_incurrido_acumulado": calculo.costo_incurrido_acumulado,
-				"porcentaje_avance": calculo.porcentaje_avance,
-				"ingreso_devengado": calculo.ingreso_devengado,
-				"facturado": calculo.facturado_a_la_fecha,
-				"reconocido_anterior": calculo.ingreso_reconocido_acumulado_anterior,
-				"reconocido_acumulado": calculo.ingreso_reconocido_acumulado,
-				"monto_del_mes": calculo.monto_del_mes,
-				"advertencia": "\n".join(advertencias),
+				"borrador": borrador.name,
+				"valor_contrato": borrador.valor_contrato,
+				"costo_presupuestado": borrador.costo_presupuestado,
+				"costo_incurrido_acumulado": borrador.costo_incurrido_acumulado,
+				"porcentaje_avance": borrador.porcentaje_avance,
+				"ingreso_devengado": borrador.ingreso_devengado,
+				"facturado": borrador.facturado_a_la_fecha,
+				"reconocido_anterior": borrador.ingreso_reconocido_acumulado_anterior,
+				"reconocido_acumulado": borrador.ingreso_reconocido_acumulado,
+				"monto_del_mes": borrador.monto_del_mes,
+				"advertencia": borrador.observaciones,
 			})
 
 		self.estado = "Calculado"
@@ -93,23 +112,27 @@ class ProcesodeReconocimientodeIngresos(Document):
 
 	@frappe.whitelist()
 	def generar(self):
-		"""One Reconocimiento (submitted) + draft Journal Entry per included row. A failing row is skipped and
-		its error written in the row; the others go on."""
-		frappe.has_permission("Reconocimiento de Ingreso de Proyecto", "submit", throw=True)
+		"""Submit the draft Mensual of each included row (which creates its draft Journal Entry). The draft is
+		recalculated on submit, so progress entered after the last Calcular counts. A failing row is skipped and its
+		error written in the row; the others go on."""
+		frappe.has_permission(DOCTYPE, "submit", throw=True)
 		if self.is_dirty_detalle():
 			self.save()
 
 		creados, errores = [], []
 		for row in self.detalle:
-			if not row.incluir or row.reconocimiento or not flt(row.monto_del_mes):
+			if not row.incluir or row.reconocimiento or not row.borrador:
 				continue
 			frappe.db.savepoint("reconocimiento_proyecto")
 			try:
-				presupuesto = frappe.get_doc("Presupuesto de Proyecto", row.presupuesto)
-				rip = crear_reconocimiento(presupuesto, self.fecha_periodo, proceso=self.name)
+				rip = frappe.get_doc(DOCTYPE, row.borrador)
+				rip.proceso = self.name
+				rip.flags.ignore_permissions = True
+				rip.submit()
 				row.reconocimiento = rip.name
 				row.journal_entry = rip.journal_entry
 				row.monto_del_mes = rip.monto_del_mes
+				row.porcentaje_avance = rip.porcentaje_avance
 				creados.append(rip.name)
 			except Exception as e:
 				frappe.db.rollback(save_point="reconocimiento_proyecto")
@@ -118,7 +141,7 @@ class ProcesodeReconocimientodeIngresos(Document):
 				errores.append(row.project)
 				frappe.log_error(title=f"Reconocimiento de ingreso {row.project} {self.periodo}", reference_doctype=self.doctype, reference_name=self.name)
 
-		pendientes = [row for row in self.detalle if row.incluir and not row.reconocimiento and flt(row.monto_del_mes)]
+		pendientes = [row for row in self.detalle if row.incluir and not row.reconocimiento and row.borrador]
 		self.estado = "Generado" if not pendientes else "Calculado"
 		self.save()
 		return {"creados": creados, "errores": errores}

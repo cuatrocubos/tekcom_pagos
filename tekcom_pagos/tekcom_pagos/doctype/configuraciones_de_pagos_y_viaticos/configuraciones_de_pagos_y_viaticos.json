@@ -8,6 +8,8 @@
   "predeterminados_de_pagos_y_viaticos",
   "predeterminados_centro_costos",
   "contabilidad",
+  "proyectos_en_proceso_section",
+  "cuentas_proyectos_en_proceso",
   "viaticos_section",
   "limite_solicitudes_sin_liquidar",
   "column_break_viaticos",
@@ -74,12 +76,24 @@
    "fieldtype": "Link",
    "label": "Componente Deducción por Viáticos Intercompañía",
    "options": "Salary Component"
+  },
+  {
+   "fieldname": "proyectos_en_proceso_section",
+   "fieldtype": "Section Break",
+   "label": "Proyectos: Costos Diferidos",
+   "description": "Al enviar una factura de compra con proyecto (con presupuesto activo), su costo en estas cuentas de gasto se traslada a la cuenta de proyecto en proceso hasta que contabilidad lo libera."
+  },
+  {
+   "fieldname": "cuentas_proyectos_en_proceso",
+   "fieldtype": "Table",
+   "label": "Cuentas de Proyectos en Proceso",
+   "options": "Cuenta de Proyecto en Proceso"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-13 12:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Tekcom Pagos",
  "name": "Configuraciones de Pagos y Viaticos",

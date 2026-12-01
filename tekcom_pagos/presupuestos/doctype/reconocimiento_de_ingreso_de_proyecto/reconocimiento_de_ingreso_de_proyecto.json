@@ -22,19 +22,28 @@
   "cost_center",
   "cuenta_activo",
   "cuenta_ingreso",
+  "section_break_avance",
+  "avance",
   "section_break_calculo",
   "valor_contrato",
   "costo_presupuestado",
   "costo_incurrido_acumulado",
+  "porcentaje_costo",
   "porcentaje_avance",
   "column_break_calculo",
   "ingreso_devengado",
   "facturado_a_la_fecha",
   "ingreso_reconocido_acumulado_anterior",
   "ingreso_reconocido_acumulado",
+  "reversion_sugerida",
+  "monto_a_reversar",
   "monto_del_mes",
+  "section_break_liberacion",
+  "liberacion",
+  "total_liberacion",
   "section_break_asiento",
   "journal_entry",
+  "journal_entry_costo",
   "column_break_asiento",
   "observaciones"
  ],
@@ -84,7 +93,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Tipo",
-   "options": "Mensual\nCierre",
+   "options": "Mensual\nReversión\nCierre",
    "reqd": 1
   },
   {
@@ -102,7 +111,7 @@
    "label": "Período"
   },
   {
-   "description": "Último día del mes que se reconoce (para el cierre, la fecha de cierre).",
+   "description": "Mensual: último día del mes. Reversión y Cierre: fecha del asiento.",
    "fieldname": "fecha_periodo",
    "fieldtype": "Date",
    "label": "Fin del Período",
@@ -144,7 +153,7 @@
   {
    "fieldname": "cuenta_activo",
    "fieldtype": "Link",
-   "label": "Cuenta de Proyectos en Proceso",
+   "label": "Cuenta de Ingreso por Percibir",
    "options": "Account",
    "read_only": 1
   },
@@ -156,9 +165,22 @@
    "read_only": 1
   },
   {
+   "fieldname": "section_break_avance",
+   "fieldtype": "Section Break",
+   "label": "Avance por Categoría",
+   "depends_on": "eval:doc.tipo=='Mensual'"
+  },
+  {
+   "fieldname": "avance",
+   "fieldtype": "Table",
+   "label": "Avance",
+   "options": "Avance de Categoria de Reconocimiento",
+   "description": "Ingrese el % de avance acumulado de cada categoría al fin del período."
+  },
+  {
    "fieldname": "section_break_calculo",
    "fieldtype": "Section Break",
-   "label": "Cálculo (costo a costo)"
+   "label": "Cálculo"
   },
   {
    "fieldname": "valor_contrato",
@@ -182,10 +204,16 @@
    "read_only": 1
   },
   {
+   "fieldname": "porcentaje_costo",
+   "fieldtype": "Percent",
+   "label": "% Costo Incurrido (referencia)",
+   "read_only": 1
+  },
+  {
    "fieldname": "porcentaje_avance",
    "fieldtype": "Percent",
    "in_list_view": 1,
-   "label": "% Avance",
+   "label": "% Avance (ponderado por venta)",
    "read_only": 1
   },
   {
@@ -195,7 +223,7 @@
   {
    "fieldname": "ingreso_devengado",
    "fieldtype": "Currency",
-   "label": "Ingreso Devengado (% × contrato)",
+   "label": "Ingreso Devengado (Σ venta × % avance)",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
@@ -209,7 +237,7 @@
   {
    "fieldname": "ingreso_reconocido_acumulado_anterior",
    "fieldtype": "Currency",
-   "label": "Reconocido Anterior",
+   "label": "Reconocido Anterior (neto de reversiones)",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
@@ -221,11 +249,48 @@
    "read_only": 1
   },
   {
+   "fieldname": "reversion_sugerida",
+   "fieldtype": "Currency",
+   "label": "Reversión Sugerida",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "description": "Reconocido anterior − (devengado − facturado), si es positivo."
+  },
+  {
+   "fieldname": "monto_a_reversar",
+   "fieldtype": "Currency",
+   "label": "Ingreso a Reversar",
+   "options": "Company:company:default_currency",
+   "depends_on": "eval:doc.tipo=='Reversión'",
+   "description": "Ingreso por percibir que se reversa contra la cuenta de reconocimiento."
+  },
+  {
    "bold": 1,
    "fieldname": "monto_del_mes",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Monto a Reconocer",
+   "label": "Monto del Reconocimiento",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "description": "Positivo: reconoce ingreso por percibir. Negativo: lo reversa."
+  },
+  {
+   "fieldname": "section_break_liberacion",
+   "fieldtype": "Section Break",
+   "label": "Liberación de Costos Diferidos",
+   "depends_on": "eval:doc.tipo!='Mensual'"
+  },
+  {
+   "fieldname": "liberacion",
+   "fieldtype": "Table",
+   "label": "Costos a Liberar",
+   "options": "Liberacion de Costo de Reconocimiento",
+   "description": "Costo de facturas de compra trasladado a proyectos en proceso que vuelve al gasto."
+  },
+  {
+   "fieldname": "total_liberacion",
+   "fieldtype": "Currency",
+   "label": "Total a Liberar",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
@@ -237,9 +302,17 @@
   {
    "fieldname": "journal_entry",
    "fieldtype": "Link",
-   "label": "Asiento Contable",
+   "label": "Asiento de Ingreso",
    "no_copy": 1,
    "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "journal_entry_costo",
+   "fieldtype": "Link",
+   "label": "Asiento de Costo",
+   "options": "Journal Entry",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -256,7 +329,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-16 12:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Presupuestos",
  "name": "Reconocimiento de Ingreso de Proyecto",
@@ -309,7 +382,10 @@
    "read": 1,
    "report": 1,
    "role": "Gestor de Presupuestos de Proyectos",
-   "share": 1
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
   },
   {
    "email": 1,
@@ -318,7 +394,10 @@
    "read": 1,
    "report": 1,
    "role": "Projects Manager",
-   "share": 1
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
   }
  ],
  "search_fields": "project,periodo",

@@ -8,6 +8,7 @@
   "incluir",
   "project",
   "presupuesto",
+  "borrador",
   "valor_contrato",
   "costo_presupuestado",
   "costo_incurrido_acumulado",
@@ -65,7 +66,6 @@
    "columns": 1,
    "fieldname": "costo_incurrido_acumulado",
    "fieldtype": "Currency",
-   "in_list_view": 1,
    "label": "Costo Incurrido",
    "options": "Company:company:default_currency",
    "read_only": 1
@@ -142,12 +142,21 @@
    "label": "Asiento",
    "options": "Journal Entry",
    "read_only": 1
+  },
+  {
+   "fieldname": "borrador",
+   "fieldtype": "Link",
+   "label": "Avance (Borrador)",
+   "options": "Reconocimiento de Ingreso de Proyecto",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-11-16 12:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Presupuestos",
  "name": "Detalle de Proceso de Reconocimiento",

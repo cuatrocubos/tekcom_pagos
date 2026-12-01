@@ -13,12 +13,12 @@ frappe.ui.form.on("Proceso de Reconocimiento de Ingresos", {
 			);
 		});
 
-		const pendientes = (frm.doc.detalle || []).filter((r) => r.incluir && !r.reconocimiento && flt(r.monto_del_mes));
+		const pendientes = (frm.doc.detalle || []).filter((r) => r.incluir && !r.reconocimiento && r.borrador);
 		if (pendientes.length) {
 			const total = pendientes.reduce((s, r) => s + flt(r.monto_del_mes), 0);
 			frm.add_custom_button(__("Generar Asientos"), () => {
 				frappe.confirm(
-					__("Se crearán {0} reconocimientos y sus asientos en borrador por un total de {1}. ¿Continuar?", [
+					__("Se enviarán {0} reconocimientos (recalculados con el avance registrado) y se crearán sus asientos en borrador; total calculado {1}. ¿Continuar?", [
 						pendientes.length,
 						format_currency(total, erpnext.get_currency(frm.doc.company)),
 					]),
@@ -36,6 +36,14 @@ frappe.ui.form.on("Proceso de Reconocimiento de Ingresos", {
 							})
 				);
 			}).addClass("btn-primary");
+		}
+
+		if ((frm.doc.detalle || []).some((r) => r.borrador && !r.reconocimiento)) {
+			frm.add_custom_button(
+				__("Avances por Registrar"),
+				() => frappe.set_route("List", "Reconocimiento de Ingreso de Proyecto", { proceso: frm.doc.name, docstatus: 0 }),
+				__("Ver")
+			);
 		}
 
 		if ((frm.doc.detalle || []).some((r) => r.reconocimiento)) {

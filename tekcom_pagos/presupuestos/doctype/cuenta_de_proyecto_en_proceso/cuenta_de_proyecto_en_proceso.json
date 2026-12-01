@@ -1,0 +1,55 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "cuenta_gasto",
+  "cuenta_proyecto_en_proceso"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Compañía",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "cuenta_gasto",
+   "fieldtype": "Link",
+   "label": "Cuenta de Gasto",
+   "options": "Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 4,
+   "description": "Cuenta de gasto (no grupo) que recibe el costo de las facturas de compra del proyecto."
+  },
+  {
+   "fieldname": "cuenta_proyecto_en_proceso",
+   "fieldtype": "Link",
+   "label": "Cuenta de Proyecto en Proceso",
+   "options": "Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 4,
+   "description": "Cuenta de activo a la que se traslada ese costo hasta que se libera."
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-01 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Presupuestos",
+ "name": "Cuenta de Proyecto en Proceso",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -58,7 +58,8 @@ def execute(filters=None):
 				"presupuesto_costo": c.presupuesto_costo,
 				"incurrido": c.incurrido,
 				"disponible": c.presupuesto_costo - c.incurrido,
-				"porcentaje_avance": c.incurrido / c.presupuesto_costo * 100 if c.presupuesto_costo else None,
+				"porcentaje_avance": c.porcentaje_avance,
+				"porcentaje_costo": c.incurrido / c.presupuesto_costo * 100 if c.presupuesto_costo else None,
 				"currency": currency,
 			})
 
@@ -66,7 +67,8 @@ def execute(filters=None):
 	if len(proyectos) > 1:
 		total = {k: sum(flt(d.get(k)) for d in proyectos) for k in COLUMNAS_SUMA}
 		total.update(id="total", parent_id="", indent=0, nombre=_("Total"), currency=currency, bold=1)
-		total["porcentaje_avance"] = total["incurrido"] / total["presupuesto_costo"] * 100 if total["presupuesto_costo"] else None
+		total["porcentaje_avance"] = total["ingreso_devengado"] / total["presupuesto_venta"] * 100 if total["presupuesto_venta"] else None
+		total["porcentaje_costo"] = total["incurrido"] / total["presupuesto_costo"] * 100 if total["presupuesto_costo"] else None
 		data.append(total)
 
 	return get_columns(), data, None, get_chart(proyectos, currency)
@@ -107,6 +109,7 @@ def get_columns():
 		moneda("incurrido", _("Costo Incurrido")),
 		moneda("disponible", _("Costo Disponible")),
 		{"fieldname": "porcentaje_avance", "label": _("% Avance"), "fieldtype": "Percent", "width": 80},
+		{"fieldname": "porcentaje_costo", "label": _("% Costo"), "fieldtype": "Percent", "width": 80},
 		moneda("ingreso_devengado", _("Ingreso Devengado")),
 		moneda("reconocido", _("Por Percibir Reconocido")),
 		moneda("reconocido_contabilizado", _("Por Percibir Contabilizado")),

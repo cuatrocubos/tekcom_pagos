@@ -61,7 +61,7 @@ frappe.query_reports["Presupuesto vs Ejecucion de Proyectos"] = {
 		if (column.fieldname === "utilidad_a_la_fecha" && flt(data.utilidad_a_la_fecha) < 0) {
 			return `<span style="color: var(--red-600)">${value}</span>`;
 		}
-		if (column.fieldname === "porcentaje_avance" && data.excede_presupuesto) {
+		if (column.fieldname === "porcentaje_costo" && data.excede_presupuesto) {
 			return `<span style="color: var(--red-600)">${value}</span>`;
 		}
 		return value;

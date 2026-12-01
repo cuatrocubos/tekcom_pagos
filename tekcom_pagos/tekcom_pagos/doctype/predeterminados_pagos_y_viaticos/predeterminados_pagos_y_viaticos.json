@@ -171,9 +171,9 @@
   {
    "fieldname": "cuenta_proyectos_en_proceso",
    "fieldtype": "Link",
-   "label": "Cuenta de Proyectos en Proceso (Activo)",
+   "label": "Cuenta de Ingreso por Percibir (Activo)",
    "options": "Account",
-   "description": "Ingreso por percibir de proyectos. Cuenta de activo sin tipo."
+   "description": "Total del ingreso reconocido por avance de los proyectos, contra la cuenta de reconocimiento. Cuenta de activo sin tipo."
   },
   {
    "fieldname": "cuenta_reconocimiento_ingreso",
@@ -195,7 +195,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-11-16 12:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Tekcom Pagos",
  "name": "Predeterminados Pagos y Viaticos",
