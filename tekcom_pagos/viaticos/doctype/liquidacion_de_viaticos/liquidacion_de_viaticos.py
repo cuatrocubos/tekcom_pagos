@@ -35,6 +35,7 @@ class LiquidaciondeViaticos(Document):
 			frappe.throw(_("Detalle de Liquidación no puede estar vacia"), frappe.ValidationError)
 
 		self.consolidate_presupuesto_viaticos()
+		self.validate_datos_deposito()
 		self.set_expense_account()
 		self.set_posting_date()
 		self.update_workflow_details()
@@ -269,21 +270,8 @@ class LiquidaciondeViaticos(Document):
 				title=_("Monto Depositado"),
 			)
 
-		if flt(self.monto_deposito) and not self.has_payment_details():
-			frappe.throw(
-				_("Ingrese el Modo de Pago, el No. de Referencia y la Fecha de Referencia del depósito de {0}").format(
-					frappe.format_value(self.monto_deposito, {"fieldtype": "Currency", "options": self.currency})
-				),
-				title=_("Monto Depositado"),
-			)
-
-		if montos.monto_devolucion and self.has_payment_details() and not montos.monto_deposito:
-			frappe.throw(
-				_("Ingrese el Monto Depositado por el empleado de su saldo de {0} (lo que no depositó se deduce de su planilla), o quite el Modo de Pago y la referencia si no depositó nada.").format(
-					frappe.format_value(montos.monto_devolucion, {"fieldtype": "Currency", "options": self.currency})
-				),
-				title=_("Monto Depositado"),
-			)
+		if montos.monto_devolucion:
+			self.validate_datos_deposito_completos(montos.monto_devolucion)
 
 		if montos.monto_deposito > montos.monto_devolucion:
 			frappe.throw(
@@ -293,6 +281,34 @@ class LiquidaciondeViaticos(Document):
 				),
 				title=_("Monto Depositado"),
 			)
+
+	def validate_datos_deposito(self):
+		"""The deposit fields only apply while the employee owes (Total Reembolso a favor de la compañía). Otherwise they
+		are cleared, except the payment details of a reimbursement to an employee no longer in payroll (paid by bank)."""
+		if flt(self.total_reembolso) > 0:
+			self.validate_datos_deposito_completos(self.total_reembolso)
+			return
+
+		self.monto_deposito = 0
+		if not (flt(self.total_reembolso) < 0 and self.is_empleado_retirado()):
+			self.mode_of_payment = None
+			self.reference_no = None
+			self.reference_date = None
+
+	def validate_datos_deposito_completos(self, saldo):
+		"""Once any deposit detail is entered, all of them are required"""
+		campos = ("mode_of_payment", "reference_no", "reference_date", "monto_deposito")
+		llenos = [f for f in campos if (flt(self.get(f)) if f == "monto_deposito" else self.get(f))]
+		if not llenos or len(llenos) == len(campos):
+			return
+
+		frappe.throw(
+			_("Complete los datos del depósito del empleado (saldo a su cargo {0}). Falta: {1}.<br>Si no depositó, deje todos esos campos vacíos y el saldo se deduce de su planilla.").format(
+				frappe.format_value(saldo, {"fieldtype": "Currency", "options": self.currency}),
+				", ".join(_(self.meta.get_label(f)) for f in campos if f not in llenos),
+			),
+			title=_("Datos del Depósito"),
+		)
 
 	def has_payment_details(self):
 		return bool(self.mode_of_payment and self.reference_no and self.reference_date)

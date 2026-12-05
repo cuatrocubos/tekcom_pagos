@@ -476,17 +476,19 @@
    "fieldname": "mode_of_payment",
    "fieldtype": "Link",
    "label": "Mode of Payment",
+   "mandatory_depends_on": "eval:doc.total_reembolso>0 && (doc.mode_of_payment || doc.reference_no || doc.reference_date || doc.monto_deposito)",
    "options": "Mode of Payment",
-   "read_only_depends_on": "eval:doc.total_reembolso<0 && !(doc.__onload && doc.__onload.empleado_retirado)"
+   "read_only_depends_on": "eval:doc.total_reembolso<=0 && !(doc.total_reembolso<0 && doc.__onload && doc.__onload.empleado_retirado)"
   },
   {
    "description": "Parte del saldo a cargo del empleado que deposit\u00f3 en el banco del Modo de Pago. Lo que no deposit\u00f3 se deduce de su planilla.",
    "fieldname": "monto_deposito",
    "fieldtype": "Currency",
    "label": "Monto Depositado",
+   "mandatory_depends_on": "eval:doc.total_reembolso>0 && (doc.mode_of_payment || doc.reference_no || doc.reference_date || doc.monto_deposito)",
    "non_negative": 1,
    "options": "currency",
-   "read_only_depends_on": "eval:doc.total_reembolso<0"
+   "read_only_depends_on": "eval:doc.total_reembolso<=0"
   },
   {
    "fieldname": "column_break_qivu",
@@ -496,14 +498,16 @@
    "fieldname": "reference_no",
    "fieldtype": "Data",
    "label": "Reference No.",
-   "read_only_depends_on": "eval:doc.total_reembolso<0 && !(doc.__onload && doc.__onload.empleado_retirado)"
+   "mandatory_depends_on": "eval:doc.total_reembolso>0 && (doc.mode_of_payment || doc.reference_no || doc.reference_date || doc.monto_deposito)",
+   "read_only_depends_on": "eval:doc.total_reembolso<=0 && !(doc.total_reembolso<0 && doc.__onload && doc.__onload.empleado_retirado)"
   },
   {
    "description": "Fecha del dep\u00f3sito o del pago. La devoluci\u00f3n del empleado se contabiliza en una partida aparte en esta fecha; si su mes est\u00e1 cerrado se mueve al primer d\u00eda del siguiente periodo abierto.",
    "fieldname": "reference_date",
    "fieldtype": "Date",
    "label": "Reference Date",
-   "read_only_depends_on": "eval:doc.total_reembolso<0 && !(doc.__onload && doc.__onload.empleado_retirado)"
+   "mandatory_depends_on": "eval:doc.total_reembolso>0 && (doc.mode_of_payment || doc.reference_no || doc.reference_date || doc.monto_deposito)",
+   "read_only_depends_on": "eval:doc.total_reembolso<=0 && !(doc.total_reembolso<0 && doc.__onload && doc.__onload.empleado_retirado)"
   },
   {
    "collapsible": 1,
@@ -581,7 +585,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-05 12:00:00.000000",
+ "modified": "2026-12-05 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Viaticos",
  "name": "Liquidacion de Viaticos",
