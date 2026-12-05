@@ -499,6 +499,7 @@
    "read_only_depends_on": "eval:doc.total_reembolso<0 && !(doc.__onload && doc.__onload.empleado_retirado)"
   },
   {
+   "description": "Fecha del dep\u00f3sito o del pago. La devoluci\u00f3n del empleado se contabiliza en una partida aparte en esta fecha; si su mes est\u00e1 cerrado se mueve al primer d\u00eda del siguiente periodo abierto.",
    "fieldname": "reference_date",
    "fieldtype": "Date",
    "label": "Reference Date",
@@ -580,7 +581,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-04 12:00:00.000000",
+ "modified": "2026-12-05 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Viaticos",
  "name": "Liquidacion de Viaticos",

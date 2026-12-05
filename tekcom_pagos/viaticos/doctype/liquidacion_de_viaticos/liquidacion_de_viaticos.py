@@ -525,12 +525,15 @@ class LiquidaciondeViaticos(Document):
 		# what the employee owes, apart from the gastos
 		devoluciones = []
 		if monto_deposito:
+			# posted on the day of the deposit, apart from the gastos (each moved past its own closed period)
+			fecha_deposito = self.get_fecha_contabilizacion_deposito(company)
 			je_deposito = self.new_journal_entry(
-				company, f"Devolución de viáticos {self.name} contra anticipo {employee_advance.name}"
+				company, f"Devolución de viáticos {self.name} contra anticipo {employee_advance.name}", fecha_deposito
 			)
 			otras_companias.append(self.append_movimiento_bancario(
 				je_deposito, company, cost_center, monto_deposito,
 				_("Devolución del empleado {0} ref. {1}").format(self.mode_of_payment, self.reference_no),
+				posting_date=fecha_deposito,
 			))
 			if any(frappe.get_cached_value("Account", row.account, "account_type") in ("Bank", "Cash") for row in je_deposito.accounts):
 				je_deposito.voucher_type = "Bank Entry"
@@ -582,10 +585,16 @@ class LiquidaciondeViaticos(Document):
 
 		return journal_entries
 
-	def new_journal_entry(self, company, title):
+	def get_fecha_contabilizacion_deposito(self, company):
+		"""Date of the employee's deposit (reference date), moved past closed periods of the advance's company
+		and of the bank's"""
+		banco_company = self.get_banco(company)[0]
+		return get_fecha_contabilizacion(self.reference_date, list({company, banco_company}))
+
+	def new_journal_entry(self, company, title, posting_date=None):
 		je = frappe.new_doc("Journal Entry")
 		je.voucher_type = "Journal Entry"
-		je.posting_date = self.posting_date
+		je.posting_date = posting_date or self.posting_date
 		je.company = company
 		je.title = title
 		je.user_remark = title
@@ -614,7 +623,7 @@ class LiquidaciondeViaticos(Document):
 			)
 		)
 
-	def append_movimiento_bancario(self, je, company, cost_center, monto, user_remark):
+	def append_movimiento_bancario(self, je, company, cost_center, monto, user_remark, posting_date=None):
 		"""Add the bank movement to `je` (company of the advance): `monto` > 0 is money the employee deposited,
 		< 0 money paid to the employee. Through another company's bank, `je` debits/credits the intercompany payable
 		to that company instead, and the Journal Entry returned books the bank there against the receivable."""
@@ -654,6 +663,7 @@ class LiquidaciondeViaticos(Document):
 			_("{0} de viáticos {1} por cuenta de {2}").format(
 				_("Devolución") if lado == "debit_in_account_currency" else _("Reembolso"), self.name, company
 			),
+			posting_date,
 		)
 		je_banco.voucher_type = "Bank Entry"
 		je_banco.append("accounts", {"account": bank_account, lado: monto, "cost_center": banco_cost_center, "user_remark": user_remark})
