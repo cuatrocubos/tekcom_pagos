@@ -52,6 +52,7 @@
   "total_reembolso_base",
   "detalle_reembolso_section",
   "mode_of_payment",
+  "monto_deposito",
   "column_break_qivu",
   "reference_no",
   "reference_date",
@@ -61,6 +62,7 @@
   "monto_liquidado",
   "column_break_conciliacion",
   "monto_devolucion",
+  "monto_deduccion",
   "monto_reembolso",
   "additional_salary",
   "more_information_section",
@@ -478,6 +480,15 @@
    "read_only_depends_on": "eval:doc.total_reembolso<0 && !(doc.__onload && doc.__onload.empleado_retirado)"
   },
   {
+   "description": "Parte del saldo a cargo del empleado que deposit\u00f3 en el banco del Modo de Pago. Lo que no deposit\u00f3 se deduce de su planilla.",
+   "fieldname": "monto_deposito",
+   "fieldtype": "Currency",
+   "label": "Monto Depositado",
+   "non_negative": 1,
+   "options": "currency",
+   "read_only_depends_on": "eval:doc.total_reembolso<0"
+  },
+  {
    "fieldname": "column_break_qivu",
    "fieldtype": "Column Break"
   },
@@ -531,16 +542,25 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Saldo devuelto por el empleado (dep\u00f3sito o deducci\u00f3n de planilla).",
+   "description": "Saldo a cargo del empleado (anticipo menos gastos): depositado m\u00e1s deducido en planilla.",
    "fieldname": "monto_devolucion",
    "fieldtype": "Currency",
-   "label": "Devoluci\u00f3n del Empleado",
+   "label": "Saldo a cargo del Empleado",
    "no_copy": 1,
    "options": "currency",
    "read_only": 1
   },
   {
-   "description": "Gastos que exceden el anticipo, pagados al empleado en planilla (o por banco si ya no está en planilla).",
+   "description": "Parte del saldo a cargo del empleado que no deposit\u00f3: deducida en planilla (pendiente en el anticipo si ya no est\u00e1 en planilla).",
+   "fieldname": "monto_deduccion",
+   "fieldtype": "Currency",
+   "label": "Deducci\u00f3n en Planilla",
+   "no_copy": 1,
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "description": "Gastos que exceden el anticipo, pagados al empleado en planilla (o por banco si ya no est\u00e1 en planilla).",
    "fieldname": "monto_reembolso",
    "fieldtype": "Currency",
    "label": "Reembolso al Empleado",
@@ -560,7 +580,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-10 12:00:00.000000",
+ "modified": "2026-12-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Viaticos",
  "name": "Liquidacion de Viaticos",

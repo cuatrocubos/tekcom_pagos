@@ -307,10 +307,10 @@
    "fieldname": "mode_of_payment",
    "fieldtype": "Link",
    "label": "Mode of Payment",
-   "mandatory_depends_on": "eval:(doc.company && doc.workflow_status == \"Approved\")",
+   "mandatory_depends_on": "eval:(doc.company && [\"Approved\", \"Pagado\"].includes(doc.workflow_status))",
    "no_copy": 1,
    "options": "Mode of Payment",
-   "read_only_depends_on": "eval:doc.workflow_status!=\"Approved\""
+   "read_only_depends_on": "eval:![\"Approved\", \"Pagado\"].includes(doc.workflow_status)"
   },
   {
    "fieldname": "column_break_mjann",
@@ -321,18 +321,18 @@
    "fieldname": "reference_no",
    "fieldtype": "Data",
    "label": "Cheque/Reference No",
-   "mandatory_depends_on": "eval:(doc.company && doc.workflow_status == \"Approved\")",
+   "mandatory_depends_on": "eval:(doc.company && [\"Approved\", \"Pagado\"].includes(doc.workflow_status))",
    "no_copy": 1,
-   "read_only_depends_on": "eval:doc.workflow_status!=\"Approved\""
+   "read_only_depends_on": "eval:![\"Approved\", \"Pagado\"].includes(doc.workflow_status)"
   },
   {
    "depends_on": "eval:(doc.company && (doc.workflow_status == \"Approved\" || doc.mode_of_payment))",
    "fieldname": "reference_date",
    "fieldtype": "Date",
    "label": "Cheque/Reference Date",
-   "mandatory_depends_on": "eval:(doc.company && doc.workflow_status == \"Approved\")",
+   "mandatory_depends_on": "eval:(doc.company && [\"Approved\", \"Pagado\"].includes(doc.workflow_status))",
    "no_copy": 1,
-   "read_only_depends_on": "eval:doc.workflow_status!=\"Approved\""
+   "read_only_depends_on": "eval:![\"Approved\", \"Pagado\"].includes(doc.workflow_status)"
   },
   {
    "depends_on": "eval:doc.reference_date",
@@ -516,7 +516,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-13 10:00:00.000000",
+ "modified": "2026-12-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Viaticos",
  "name": "Solicitud de Viaticos",

@@ -47,6 +47,7 @@ class LiquidaciondeViaticos(Document):
 	def before_submit(self):
 		# fail before any posting if the advance is not there or was already settled by hand
 		employee_advance = self.get_employee_advance()
+		self.validate_monto_deposito(self.get_montos(employee_advance))
 		self.validate_partidas_manuales(employee_advance.name)
 		self.validate_flujo_anterior_con_saldo(employee_advance)
 
@@ -243,13 +244,55 @@ class LiquidaciondeViaticos(Document):
 		# the stored return_amount is not reliable on older advances, rebuild it from payroll returns
 		devuelto_en_planilla = get_devuelto_en_planilla(employee_advance.name)
 		monto_anticipo = flt(flt(employee_advance.paid_amount) - devuelto_en_planilla, precision)
+		monto_devolucion = flt(max(monto_anticipo - total_gastos, 0), precision)
+		# what the employee deposited of what they owe; the rest goes to payroll
+		monto_deposito = flt(self.monto_deposito, precision) if monto_devolucion and self.has_payment_details() else 0
 		return frappe._dict(
 			devuelto_en_planilla=devuelto_en_planilla,
 			monto_anticipo=monto_anticipo,
 			monto_liquidado=min(total_gastos, monto_anticipo),
-			monto_devolucion=flt(max(monto_anticipo - total_gastos, 0), precision),
+			monto_devolucion=monto_devolucion,
+			monto_deposito=monto_deposito,
+			monto_deduccion=flt(monto_devolucion - monto_deposito, precision),
 			monto_reembolso=flt(max(total_gastos - monto_anticipo, 0), precision),
 		)
+
+	def validate_monto_deposito(self, montos):
+		if flt(self.monto_deposito) < 0:
+			frappe.throw(_("El Monto Depositado no puede ser negativo"))
+
+		if flt(self.monto_deposito) and not montos.monto_devolucion:
+			frappe.throw(
+				_("El empleado no tiene saldo a su cargo (los gastos cubren el anticipo), pero se ingresó un Monto Depositado de {0}. Quite el monto o revise el detalle de gastos.").format(
+					frappe.format_value(self.monto_deposito, {"fieldtype": "Currency", "options": self.currency})
+				),
+				title=_("Monto Depositado"),
+			)
+
+		if flt(self.monto_deposito) and not self.has_payment_details():
+			frappe.throw(
+				_("Ingrese el Modo de Pago, el No. de Referencia y la Fecha de Referencia del depósito de {0}").format(
+					frappe.format_value(self.monto_deposito, {"fieldtype": "Currency", "options": self.currency})
+				),
+				title=_("Monto Depositado"),
+			)
+
+		if montos.monto_devolucion and self.has_payment_details() and not montos.monto_deposito:
+			frappe.throw(
+				_("Ingrese el Monto Depositado por el empleado de su saldo de {0} (lo que no depositó se deduce de su planilla), o quite el Modo de Pago y la referencia si no depositó nada.").format(
+					frappe.format_value(montos.monto_devolucion, {"fieldtype": "Currency", "options": self.currency})
+				),
+				title=_("Monto Depositado"),
+			)
+
+		if montos.monto_deposito > montos.monto_devolucion:
+			frappe.throw(
+				_("El Monto Depositado {0} es mayor que el saldo a cargo del empleado {1}").format(
+					frappe.format_value(montos.monto_deposito, {"fieldtype": "Currency", "options": self.currency}),
+					frappe.format_value(montos.monto_devolucion, {"fieldtype": "Currency", "options": self.currency}),
+				),
+				title=_("Monto Depositado"),
+			)
 
 	def has_payment_details(self):
 		return bool(self.mode_of_payment and self.reference_no and self.reference_date)
@@ -264,10 +307,11 @@ class LiquidaciondeViaticos(Document):
 	def conciliar_anticipo(self):
 		"""Post the liquidacion and close its Employee Advance.
 
-		Gastos are applied against the advance (up to what was paid). A leftover balance is either
-		returned by the employee (bank deposit if payment details were given, otherwise a payroll
-		deduction linked to the advance), or, when gastos exceed the advance, reimbursed in payroll.
-		When the employee is no longer in payroll both go through the bank.
+		Gastos are applied against the advance (up to what was paid). A leftover balance owed by the
+		employee is returned by bank deposit (the Monto Depositado, posted in its own Journal Entry) and
+		what was not deposited by a payroll deduction linked to the advance. When gastos exceed the
+		advance the excess is reimbursed in payroll. When the employee is no longer in payroll both go
+		through the bank, and what they did not deposit stays pending on the advance.
 		"""
 		frappe.flags.ignore_account_permissions = True
 
@@ -277,24 +321,27 @@ class LiquidaciondeViaticos(Document):
 		monto_anticipo = montos.monto_anticipo
 		monto_liquidado = montos.monto_liquidado
 		monto_devolucion = montos.monto_devolucion
+		monto_deposito = montos.monto_deposito
+		monto_deduccion = montos.monto_deduccion
 		monto_reembolso = montos.monto_reembolso
 		empleado_retirado = self.is_empleado_retirado()
-		if empleado_retirado and (monto_devolucion or monto_reembolso) and not self.has_payment_details():
+		if empleado_retirado and ((monto_devolucion and not monto_deposito) or (monto_reembolso and not self.has_payment_details())):
 			# payroll can no longer deduct or pay the balance, it has to go through the bank
 			frappe.throw(
 				_("{0} ya no está en planilla. Ingrese el Modo de Pago, el No. de Referencia y la Fecha de Referencia {1} de {2}.").format(
 					self.nombre_solicitante or self.solicitante,
-					_("del depósito de la devolución") if monto_devolucion else _("del pago del reembolso"),
+					_("y el Monto Depositado del depósito de la devolución") if monto_devolucion else _("del pago del reembolso"),
 					frappe.format_value(monto_devolucion or monto_reembolso, {"fieldtype": "Currency", "options": self.currency}),
 				),
 				title=_("Devolución por Banco") if monto_devolucion else _("Reembolso por Banco"),
 			)
-		devolucion_bancaria = monto_devolucion > 0 and self.has_payment_details()
 		reembolso_bancario = monto_reembolso > 0 and empleado_retirado
 		# the employee moved to another company: its payroll settles the balance, intercompany with the advance's
 		compania_planilla = frappe.get_cached_value("Employee", self.solicitante, "company")
 		planilla_otra_compania = not empleado_retirado and compania_planilla != employee_advance.company
-		devolucion_otra_compania = monto_devolucion > 0 and not devolucion_bancaria and planilla_otra_compania
+		# what was not deposited: payroll deduction (none for a relieved employee, it stays pending on the advance)
+		deduccion_planilla = monto_deduccion if not empleado_retirado else 0
+		devolucion_otra_compania = deduccion_planilla > 0 and planilla_otra_compania
 
 		componentes = get_componentes_viaticos()
 		if devolucion_otra_compania and not componentes.deduccion_intercompania:
@@ -311,7 +358,8 @@ class LiquidaciondeViaticos(Document):
 			journal_entries = self.make_journal_entries(
 				employee_advance,
 				monto_liquidado=monto_liquidado,
-				monto_devolucion=monto_devolucion if devolucion_bancaria or devolucion_otra_compania else 0,
+				monto_deposito=monto_deposito,
+				monto_deduccion_otra_compania=deduccion_planilla if devolucion_otra_compania else 0,
 				monto_reembolso=monto_reembolso,
 				componente_reembolso=componentes.reembolso,
 				reembolso_bancario=reembolso_bancario,
@@ -320,7 +368,7 @@ class LiquidaciondeViaticos(Document):
 			)
 
 		# returned through the bank or the other company's payroll (settled here, not by an advance-linked deduction)
-		devuelto_aqui = monto_devolucion if devolucion_bancaria or devolucion_otra_compania else 0
+		devuelto_aqui = monto_deposito + (deduccion_planilla if devolucion_otra_compania else 0)
 		frappe.db.set_value("Employee Advance", employee_advance.name, {
 			"claimed_amount": monto_liquidado,
 			"return_amount": devuelto_en_planilla + devuelto_aqui,
@@ -329,11 +377,11 @@ class LiquidaciondeViaticos(Document):
 		additional_salary = None
 		if devolucion_otra_compania:
 			additional_salary = self.make_additional_salary(
-				employee_advance, componentes.deduccion_intercompania, monto_devolucion, self.doctype, self.name
+				employee_advance, componentes.deduccion_intercompania, deduccion_planilla, self.doctype, self.name
 			)
-		elif monto_devolucion and not devolucion_bancaria:
+		elif deduccion_planilla:
 			additional_salary = self.make_additional_salary(
-				employee_advance, componentes.deduccion, monto_devolucion, "Employee Advance", employee_advance.name
+				employee_advance, componentes.deduccion, deduccion_planilla, "Employee Advance", employee_advance.name
 			)
 		elif monto_reembolso and not reembolso_bancario:
 			additional_salary = self.make_additional_salary(
@@ -348,6 +396,8 @@ class LiquidaciondeViaticos(Document):
 			"monto_anticipo": monto_anticipo,
 			"monto_liquidado": monto_liquidado,
 			"monto_devolucion": monto_devolucion,
+			"monto_deposito": monto_deposito,
+			"monto_deduccion": monto_deduccion,
 			"monto_reembolso": monto_reembolso,
 			"additional_salary": additional_salary,
 		})
@@ -357,6 +407,16 @@ class LiquidaciondeViaticos(Document):
 			links.append(get_link_to_form("Additional Salary", additional_salary))
 		if links:
 			frappe.msgprint(_("Liquidación contabilizada: {0}").format(", ".join(links)), alert=True, indicator="green")
+		if monto_deduccion and not deduccion_planilla:
+			frappe.msgprint(
+				_("{0} ya no está en planilla y no depositó {1} de su saldo: queda pendiente en el anticipo {2}.").format(
+					self.nombre_solicitante or self.solicitante,
+					frappe.format_value(monto_deduccion, {"fieldtype": "Currency", "options": self.currency}),
+					get_link_to_form("Employee Advance", employee_advance.name),
+				),
+				title=_("Saldo pendiente del empleado"),
+				indicator="orange",
+			)
 
 	def get_legacy_journal_entries(self):
 		"""Journal Entries made at 'En Revisión Contable' by the previous flow (only linked by title).
@@ -377,7 +437,8 @@ class LiquidaciondeViaticos(Document):
 		self,
 		employee_advance,
 		monto_liquidado=0,
-		monto_devolucion=0,
+		monto_deposito=0,
+		monto_deduccion_otra_compania=0,
 		monto_reembolso=0,
 		componente_reembolso=None,
 		reembolso_bancario=False,
@@ -388,8 +449,10 @@ class LiquidaciondeViaticos(Document):
 
 		When the employee belongs to another company, the gastos are booked in this company by a second
 		Journal Entry against the intercompany receivable, and the first one debits the intercompany payable.
+		What the employee owes is settled by Journal Entries of its own: the deposit (a Bank Entry with the
+		deposit reference) and what the payroll of the company the employee moved to deducts (`compania_planilla`).
 		A deposit or reimbursement through another company's bank is posted in that company too (get_banco), and so
-		is a balance settled by the payroll of the company the employee moved to (`compania_planilla`).
+		is a balance settled by another company's payroll.
 		"""
 		company = employee_advance.company
 		advance_account = employee_advance.advance_account
@@ -459,22 +522,38 @@ class LiquidaciondeViaticos(Document):
 				row.update({"party_type": "Employee", "party": self.solicitante})
 			je.append("accounts", row)
 
-		if monto_devolucion and componente_deduccion_intercompania:
-			otras_companias.append(self.append_planilla_otra_compania(
-				je, company, compania_planilla, cost_center, monto_devolucion, componente_deduccion_intercompania
-			))
-			je.append("accounts", self.get_advance_row(advance_account, monto_devolucion, cost_center, employee_advance))
-		elif monto_devolucion:
+		# what the employee owes, apart from the gastos
+		devoluciones = []
+		if monto_deposito:
+			je_deposito = self.new_journal_entry(
+				company, f"Devolución de viáticos {self.name} contra anticipo {employee_advance.name}"
+			)
 			otras_companias.append(self.append_movimiento_bancario(
-				je, company, cost_center, monto_devolucion,
+				je_deposito, company, cost_center, monto_deposito,
 				_("Devolución del empleado {0} ref. {1}").format(self.mode_of_payment, self.reference_no),
 			))
-			je.append("accounts", self.get_advance_row(advance_account, monto_devolucion, cost_center, employee_advance))
+			if any(frappe.get_cached_value("Account", row.account, "account_type") in ("Bank", "Cash") for row in je_deposito.accounts):
+				je_deposito.voucher_type = "Bank Entry"
+			self.set_payment_reference(je_deposito)
+			je_deposito.append("accounts", self.get_advance_row(advance_account, monto_deposito, cost_center, employee_advance))
+			devoluciones.append(je_deposito)
+
+		if monto_deduccion_otra_compania:
+			je_deduccion = self.new_journal_entry(
+				company,
+				f"Deducción de viáticos {self.name} en planilla de {compania_planilla} contra anticipo {employee_advance.name}",
+			)
+			otras_companias.append(self.append_planilla_otra_compania(
+				je_deduccion, company, compania_planilla, cost_center, monto_deduccion_otra_compania, componente_deduccion_intercompania
+			))
+			je_deduccion.append("accounts", self.get_advance_row(advance_account, monto_deduccion_otra_compania, cost_center, employee_advance))
+			devoluciones.append(je_deduccion)
 
 		journal_entries = []
-		if je.get("accounts"):
-			self.submit_journal_entry(je)
-			journal_entries.append(je.name)
+		for doc in [je, *devoluciones]:
+			if doc.get("accounts"):
+				self.submit_journal_entry(doc)
+				journal_entries.append(doc.name)
 
 		for je_banco in filter(None, otras_companias):
 			self.submit_journal_entry(je_banco)

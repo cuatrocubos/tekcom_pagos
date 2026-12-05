@@ -8,7 +8,7 @@ frappe.ui.form.on('Liquidacion de Viaticos', {
     erpnext.accounts.dimensions.setup_dimension_filters(frm, frm.doctype)
     if (frm.is_new() && frm.doc.amended_from) {
       // amending copies no_copy fields too; these belong to the cancelled liquidacion's settlement
-      ["employee_advance", "monto_anticipo", "monto_liquidado", "monto_devolucion", "monto_reembolso", "additional_salary"]
+      ["employee_advance", "monto_anticipo", "monto_liquidado", "monto_devolucion", "monto_deduccion", "monto_reembolso", "additional_salary"]
         .forEach((field) => frm.doc[field] = null)
     }
   },
@@ -192,6 +192,13 @@ frappe.ui.form.on('Liquidacion de Viaticos', {
   },
 
   solicitante(frm) {},
+
+  mode_of_payment(frm) {
+    // suggest the whole balance; accounting lowers it when the employee deposited only part
+    if (frm.doc.mode_of_payment && !flt(frm.doc.monto_deposito) && flt(frm.doc.total_reembolso) > 0) {
+      frm.set_value("monto_deposito", frm.doc.total_reembolso)
+    }
+  },
 
   total_solicitado(frm) {},
 
@@ -383,17 +390,29 @@ frappe.ui.form.on('Liquidacion de Viaticos', {
   },
 
   async before_workflow_action(frm) {
-    const sin_detalle_reembolso = !frm.doc.mode_of_payment || !frm.doc.reference_date || !frm.doc.reference_no
-    if (
-      frm.selected_workflow_action != 'Enviar a Revisión'
-      || flt(frm.doc.total_reembolso) <= 0
-      || !sin_detalle_reembolso) {
+    const total_reembolso = flt(frm.doc.total_reembolso)
+    if (frm.selected_workflow_action != 'Enviar a Revisión' || total_reembolso <= 0) {
       return
     }
 
-    const mensaje = frm.doc.__onload && frm.doc.__onload.empleado_retirado
-      ? __('No ha ingresado los detalles del reembolso en su contra. El empleado ya no está en planilla, por lo que el depósito deberá registrarse antes de contabilizar, ¿Está seguro que desea realizar esta acción?')
-      : __('No ha ingresado los detalles del reembolso en su contra, de continuar, el valor a reembolsar será debitado de su próxima planilla, ¿Está seguro que desea realizar esta acción?')
+    const retirado = frm.doc.__onload && frm.doc.__onload.empleado_retirado
+    const sin_detalle_reembolso = !frm.doc.mode_of_payment || !frm.doc.reference_date || !frm.doc.reference_no
+    const pendiente = sin_detalle_reembolso ? total_reembolso : total_reembolso - flt(frm.doc.monto_deposito)
+    if (pendiente <= 0) {
+      return
+    }
+
+    const monto = format_currency(pendiente, frm.doc.currency)
+    let mensaje
+    if (sin_detalle_reembolso) {
+      mensaje = retirado
+        ? __('No ha ingresado los detalles del reembolso en su contra. El empleado ya no está en planilla, por lo que el depósito deberá registrarse antes de contabilizar, ¿Está seguro que desea realizar esta acción?')
+        : __('No ha ingresado los detalles del reembolso en su contra, de continuar, el valor a reembolsar será debitado de su próxima planilla, ¿Está seguro que desea realizar esta acción?')
+    } else {
+      mensaje = retirado
+        ? __('El monto depositado no cubre el saldo en su contra: quedan {0} pendientes. ¿Está seguro que desea realizar esta acción?', [monto])
+        : __('El monto depositado no cubre el saldo en su contra: {0} serán debitados de su próxima planilla. ¿Está seguro que desea realizar esta acción?', [monto])
+    }
 
     return await new Promise((resolve, reject) => {
       frappe.dom.unfreeze()
